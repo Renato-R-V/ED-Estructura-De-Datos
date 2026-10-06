@@ -1,0 +1,6 @@
+PROJECT_NAME           = "3 en Raya"
+OUTPUT_DIRECTORY       = /home/rosa/Descargas/buscaminas/doc_doxygen/
+INPUT                  = /home/rosa/Descargas/buscaminas/.//include /home/rosa/Descargas/buscaminas/.//src /home/rosa/Descargas/buscaminas/.//doc
+GENERATE_LATEX         = NO
+IMAGE_PATH             = /home/rosa/Descargas/buscaminas/.//doc
+EXTRACT_PRIVATE        = NO

@@ -1,0 +1,13 @@
+PROJECT_NAME           = "4 en raya - TDAs"
+PROJECT_BRIEF          = "Tipos de Datos Abstractos en C++"
+OUTPUT_LANGUAGE        = Spanish
+OUTPUT_DIRECTORY       = doc
+INPUT                  = include src README.md
+FILE_PATTERNS          = *.h *.cpp *.md
+USE_MDFILE_AS_MAINPAGE = README.md
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+GENERATE_LATEX         = NO
+GENERATE_HTML          = YES
+HAVE_DOT               = NO
+ALIASES                = "abstraccion=\par Función de abstracción:^^"
