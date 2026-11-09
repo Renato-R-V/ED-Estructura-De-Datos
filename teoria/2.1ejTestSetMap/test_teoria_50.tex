@@ -1,0 +1,1148 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[a4paper,margin=19mm]{geometry}
+\usepackage{microtype}
+\DisableLigatures{encoding=*,family=*}
+\usepackage{enumitem}
+\usepackage[hidelinks,pdftitle={50 preguntas de teoría: contenedores asociativos},pdfauthor={Material de práctica}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\pagestyle{plain}
+\newenvironment{pregunta}{\par\addvspace{4mm}\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par\addvspace{3mm}}
+\newenvironment{respuesta}{\par\addvspace{4mm}\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par\addvspace{2mm}}
+\newenvironment{opciones}{\begin{enumerate}[label=\textbf{\Alph*.},leftmargin=8mm,itemsep=4pt,parsep=0pt,topsep=5pt]}{\end{enumerate}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 50 preguntas de teoría}\par\vspace{3mm}
+{\Large Set, multiset, map y multimap}\par\vspace{2mm}
+{\large Comprensión y aplicación · C++17}
+\end{center}
+
+\textbf{Material de referencia:} \texttt{6.0-NOlineales.pdf}.
+Los enunciados plantean situaciones nuevas sobre sus contenidos.
+Las soluciones razonadas y las páginas físicas de referencia están al final.
+
+\textbf{Instrucciones}
+\begin{itemize}[leftmargin=6mm,itemsep=3pt,parsep=0pt,topsep=3pt]
+\item Cada pregunta tiene \textbf{una única respuesta correcta}. Marca A, B, C o D.
+\item Cada fragmento es independiente y se interpreta según \textbf{C++17}.
+Se suponen las cabeceras necesarias y \texttt{using namespace std;};
+la pregunta 3 pide identificar explícitamente las cabeceras.
+\item Se usan el comparador y el asignador predeterminados, salvo que se indique
+otro comparador. Los objetos e iteradores son no constantes salvo indicación expresa.
+\item Las operaciones aritméticas no desbordan. No se producen excepciones,
+salvo en las preguntas que analizan expresamente una operación que puede lanzarlas.
+\item Las igualdades descritas en las respuestas expresan valores o estados;
+no son instrucciones adicionales que deban ejecutarse.
+\end{itemize}
+
+\bigskip
+\textbf{Hoja de respuestas}
+
+Nombre: \hrulefill\hspace{8mm} Fecha: \rule{30mm}{0.4pt}
+\begin{center}
+\renewcommand{\arraystretch}{1.65}
+\setlength{\tabcolsep}{9pt}
+\begin{tabular}{|r|c|r|c|r|c|r|c|r|c|}
+\hline
+\textbf{N.º} & \textbf{Resp.} & \textbf{N.º} & \textbf{Resp.} & \textbf{N.º} & \textbf{Resp.} & \textbf{N.º} & \textbf{Resp.} & \textbf{N.º} & \textbf{Resp.} \\
+\hline
+1 & \hspace{8mm} & 11 & \hspace{8mm} & 21 & \hspace{8mm} & 31 & \hspace{8mm} & 41 & \hspace{8mm} \\
+\hline
+2 & \hspace{8mm} & 12 & \hspace{8mm} & 22 & \hspace{8mm} & 32 & \hspace{8mm} & 42 & \hspace{8mm} \\
+\hline
+3 & \hspace{8mm} & 13 & \hspace{8mm} & 23 & \hspace{8mm} & 33 & \hspace{8mm} & 43 & \hspace{8mm} \\
+\hline
+4 & \hspace{8mm} & 14 & \hspace{8mm} & 24 & \hspace{8mm} & 34 & \hspace{8mm} & 44 & \hspace{8mm} \\
+\hline
+5 & \hspace{8mm} & 15 & \hspace{8mm} & 25 & \hspace{8mm} & 35 & \hspace{8mm} & 45 & \hspace{8mm} \\
+\hline
+6 & \hspace{8mm} & 16 & \hspace{8mm} & 26 & \hspace{8mm} & 36 & \hspace{8mm} & 46 & \hspace{8mm} \\
+\hline
+7 & \hspace{8mm} & 17 & \hspace{8mm} & 27 & \hspace{8mm} & 37 & \hspace{8mm} & 47 & \hspace{8mm} \\
+\hline
+8 & \hspace{8mm} & 18 & \hspace{8mm} & 28 & \hspace{8mm} & 38 & \hspace{8mm} & 48 & \hspace{8mm} \\
+\hline
+9 & \hspace{8mm} & 19 & \hspace{8mm} & 29 & \hspace{8mm} & 39 & \hspace{8mm} & 49 & \hspace{8mm} \\
+\hline
+10 & \hspace{8mm} & 20 & \hspace{8mm} & 30 & \hspace{8mm} & 40 & \hspace{8mm} & 50 & \hspace{8mm} \\
+\hline
+\end{tabular}
+\end{center}
+\vfill
+\begin{center}\textit{Responde antes de consultar el solucionario final.}\end{center}
+\newpage
+\begin{center}{\Large\bfseries Cuestionario}\end{center}
+
+% Pregunta 1
+\begin{pregunta}
+\textbf{1.} Se necesitan dos estructuras: un diccionario con una única definición por palabra y un registro de TODAS las reservas, donde una persona puede tener varias e incluso repetir la misma reserva. ¿Qué pareja representa directamente ambos modelos?
+\begin{opciones}
+\item set<string> y map<string,string>, respectivamente.
+\item map<string,string> y multimap<string,string>, respectivamente.
+\item map<string,string> y set<pair<string,string>>, respectivamente.
+\item multimap<string,string> y map<string,string>, respectivamente.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 2
+\begin{pregunta}
+\textbf{2.} Un compañero afirma: «Todo set tiene obligatoriamente un árbol rojo-negro, por eso buscar con set::find cuesta O(log n)». ¿Cuál es la corrección más precisa?
+\begin{opciones}
+\item El estándar solo garantiza búsqueda lineal; O(log n) es una observación experimental.
+\item El estándar exige un árbol rojo-negro y que todos sus caminos tengan exactamente igual longitud.
+\item La búsqueda tiene garantía logarítmica; el árbol rojo-negro es una implementación habitual, no una estructura impuesta por el estándar.
+\item La búsqueda es O(1) porque el acceso se realiza por clave.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 3
+\begin{pregunta}
+\textbf{3.} Sin depender de inclusiones indirectas, ¿qué combinación de cabeceras y significado de parámetros es correcta para estas declaraciones?
+\begin{verbatim}
+set<int, greater<int>> s;
+map<string, double> precios;
+pair<int, double> dato;
+\end{verbatim}
+\begin{opciones}
+\item Solo <algorithm>; todos los tipos de la STL y sus comparadores se declaran allí.
+\item <set>, <functional>, <map>, <string>, <utility>; el segundo parámetro siempre es el valor asociado.
+\item <set>, <functional>, <map>, <string>, <utility>; el segundo parámetro de set es el comparador y el de map es el tipo del valor.
+\item <set>, <map>, <string>; el segundo parámetro siempre es el comparador y pair se declara en <map>.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 4
+\begin{pregunta}
+\textbf{4.} Dado set<int> s = \{2,4,6\}, ¿qué fragmento obtiene de forma válida el último elemento?
+\begin{opciones}
+\item auto it = s.begin(); --it; cout << *it;
+\item auto it = s.end(); --it; cout << *it;
+\item cout << *(s.begin() + 2);
+\item cout << *s.end();
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 5
+\begin{pregunta}
+\textbf{5.} El comparador compara únicamente longitudes. Tras las inserciones, ¿cuál es el resultado?
+\begin{verbatim}
+struct PorLongitud {
+  bool operator()(const string& a, const string& b) const {
+    return a.size() < b.size();
+  }
+};
+set<string, PorLongitud> s;
+s.insert("sol"); s.insert("mar"); s.insert("luna");
+\end{verbatim}
+\begin{opciones}
+\item size() vale 2; find("mar") encuentra el elemento almacenado "sol".
+\item size() vale 2; find("mar") devuelve end() porque no se insertó esa cadena exacta.
+\item size() vale 3 porque "sol" y "mar" son cadenas distintas.
+\item size() vale 2; "mar" sustituye a "sol".
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 6
+\begin{pregunta}
+\textbf{6.} Para ordenar enteros de mayor a menor, alguien propone un comparador que devuelve a >= b. ¿Qué diagnóstico es correcto?
+\begin{opciones}
+\item Es correcto, pero obliga a que begin() apunte al menor.
+\item Incumple el requisito de orden débil estricto: comp(x,x) debe ser false; debe usarse a > b.
+\item Es incorrecto solo si se insertan números negativos.
+\item Es correcto y permite que set conserve duplicados.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 7
+\begin{pregunta}
+\textbf{7.} Dos arrays distintos contienen el texto "uva" y permanecen vivos y sin cambios. Se insertan sus direcciones en un set<const char*,Cmp>, donde Cmp devuelve strcmp(a,b) < 0. ¿Qué sucede?
+\begin{opciones}
+\item Se conserva una clave porque set siempre compara cadenas C por contenido, incluso sin Cmp.
+\item La segunda inserción cambia el texto del primer array.
+\item Se conserva una sola clave porque el comparador considera equivalentes ambos textos.
+\item Se conservan dos claves porque las direcciones de los arrays son distintas.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 8
+\begin{pregunta}
+\textbf{8.} ¿Qué contiene b, en su orden de iteración, y cuánto vale n?
+\begin{verbatim}
+set<int, greater<int>> a = {1,2,3,4,5,6};
+set<int> b(a.begin(), a.end());
+b.erase(b.begin(), b.find(3));
+auto n = b.erase(5);
+\end{verbatim}
+\begin{opciones}
+\item b contiene 4,6; n vale 1.
+\item b contiene 6,4,3; n vale 1.
+\item b contiene 3,4,6; n vale 1.
+\item b contiene 3,2,1; n vale 0.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 9
+\begin{pregunta}
+\textbf{9.} ¿Cuál es el estado final de a y b?
+\begin{verbatim}
+set<int> a = {1,3};
+set<int> b(a);
+a.clear();
+b.insert(2);
+a = b;
+b.erase(1);
+\end{verbatim}
+\begin{opciones}
+\item a = \{1,3\}; b = \{1,2,3\}.
+\item a = \{2,3\}; b = \{2,3\}.
+\item a = \{1,2,3\}; b = \{2,3\}.
+\item a está vacío; b = \{2,3\}.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 10
+\begin{pregunta}
+\textbf{10.} Con set<int,greater<int>> s = \{2,5,8\}, ¿qué secuencia produce recorrer desde rbegin() hasta rend(), incrementando el iterador inverso?
+\begin{opciones}
+\item 5,8; rbegin() se sitúa después del último elemento.
+\item 2,5,8; rend() es el límite excluido del recorrido inverso.
+\item 2,5,8 y un elemento adicional obtenido al desreferenciar rend().
+\item 8,5,2; los iteradores inversos ignoran el comparador.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 11
+\begin{pregunta}
+\textbf{11.} ¿Qué valores tienen r.second, *r.first y s.size(), en ese orden?
+\begin{verbatim}
+set<int> s = {2,4};
+auto r = s.insert(4);
+\end{verbatim}
+\begin{opciones}
+\item true, 4, 3.
+\item false, valor no válido porque r.first == s.end(), 2.
+\item true, 4, 2.
+\item false, 4, 2.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 12
+\begin{pregunta}
+\textbf{12.} Producto tiene un constructor Producto(string,int) y su operator< compara SOLO el precio. Se ejecuta lo siguiente sin excepciones. ¿Qué es cierto?
+\begin{verbatim}
+set<Producto> s;
+auto a = s.emplace("raton", 40);
+auto b = s.emplace("teclado", 40);
+\end{verbatim}
+\begin{opciones}
+\item emplace reemplaza el producto antiguo cuando coincide el precio.
+\item a.second es true, b.second es false y b.first apunta al producto "raton".
+\item Ambas inserciones tienen éxito porque los nombres son distintos.
+\item emplace devuelve únicamente un iterador, también en set.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 13
+\begin{pregunta}
+\textbf{13.} En set<int> s = \{2,4\}, se quiere sustituir el 2 por un 3. ¿Qué alternativa respeta la interfaz y produce \{3,4\}?
+\begin{opciones}
+\item *s.begin() = 3;
+\item auto it = s.begin(); *it += 1;
+\item s.erase(2); s.insert(3);
+\item s[0] = 3;
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 14
+\begin{pregunta}
+\textbf{14.} ¿Qué ocurre al ejecutar este fragmento?
+\begin{verbatim}
+set<int> s = {1,4};
+auto i = s.begin();
+auto j = next(i);
+swap(i,j);
+\end{verbatim}
+\begin{opciones}
+\item El orden de iteración de s pasa a ser 4,1.
+\item s conserva \{1,4\}; i apunta a 4 y j a 1.
+\item Produce el mismo efecto que swap(*i,*j), que también es válido.
+\item No compila porque los iteradores de set no pueden intercambiarse.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 15
+\begin{pregunta}
+\textbf{15.} Se quiere devolver true si x está ausente de un set<int> s. ¿Qué expresión es correcta?
+\begin{opciones}
+\item !s.find(x)
+\item *s.find(x) != x
+\item s.find(x) == s.end()
+\item s.find(x) == 0
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 16
+\begin{pregunta}
+\textbf{16.} Con set<int> s = \{2,5,9\}, ¿a qué apuntan lower\_bound(4), upper\_bound(5) y lower\_bound(10), respectivamente?
+\begin{opciones}
+\item Al 5, al 9 y a end().
+\item Al 5, al 5 y al 9.
+\item A end(), al 9 y a end().
+\item Al 2, al 9 y a end().
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 17
+\begin{pregunta}
+\textbf{17.} ¿Qué valores se imprimen?
+\begin{verbatim}
+set<int, greater<int>> s = {9,7,4,1};
+cout << *s.lower_bound(6) << ' '
+     << *s.upper_bound(7);
+\end{verbatim}
+\begin{opciones}
+\item 4 4
+\item 7 9
+\item 4 7
+\item 7 4
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 18
+\begin{pregunta}
+\textbf{18.} En set<int> s = \{10,30\}, auto r = s.equal\_range(20). ¿Qué se cumple?
+\begin{opciones}
+\item r.first == r.second y ambos apuntan a 30.
+\item r.first apunta a 10 y r.second a 30.
+\item r.first apunta a 30 y r.second es s.end().
+\item Ambos iteradores son siempre s.end() cuando falta la clave.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 19
+\begin{pregunta}
+\textbf{19.} Se dispone de set<int> s e int x, y se sabe que x NO pertenece a s. ¿Qué afirmación sobre estas dos llamadas, consideradas por separado, es correcta?
+\begin{verbatim}
+// Llamada I
+s.erase(x);
+// Llamada II
+s.erase(s.find(x));
+\end{verbatim}
+\begin{opciones}
+\item I inserta x antes de borrarlo; II devuelve 0.
+\item I lanza out\_of\_range; II devuelve end().
+\item Ambas son válidas y no hacen nada.
+\item I devuelve 0 y no cambia s; II incumple la precondición porque intenta borrar end().
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 20
+\begin{pregunta}
+\textbf{20.} ¿Qué queda tras este borrado?
+\begin{verbatim}
+set<int> s = {1,3,5};
+s.erase(s.begin(), s.find(4));
+\end{verbatim}
+\begin{opciones}
+\item Queda \{1,3,5\}, porque find no encontró 4.
+\item El conjunto queda vacío.
+\item Siempre hay comportamiento indefinido por usar end() como límite final.
+\item Queda \{5\}, porque se borran los valores menores que 4.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 21
+\begin{pregunta}
+\textbf{21.} ¿Cuáles son el contenido de s y el valor apuntado por j?
+\begin{verbatim}
+set<int> s = {1,3,5};
+auto i = s.find(3);
+auto j = s.erase(i);
+\end{verbatim}
+\begin{opciones}
+\item s = \{1,5\}; *j = 5.
+\item s = \{1,3,5\}; *j = 5.
+\item s = \{1,5\}; *j = 3.
+\item s = \{1,5\}; j == s.end().
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 22
+\begin{pregunta}
+\textbf{22.} Se desean borrar todos los pares de un set<int> s. ¿Qué cuerpo de bucle es correcto, empezando con auto it = s.begin() y repitiendo mientras it != s.end()?
+\begin{opciones}
+\item if (*it \% 2 == 0) it = s.erase(it); else ++it;
+\item if (*it \% 2 == 0) it = s.erase(it); ++it;
+\item if (*it \% 2 == 0) s.erase(it); ++it;
+\item if (*it \% 2 == 0) ++it; else it = s.erase(it);
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 23
+\begin{pregunta}
+\textbf{23.} Tras ejecutar el código, ¿qué afirmación describe correctamente el estado y la gestión de recursos?
+\begin{verbatim}
+set<int> a = {1,2};
+set<int> b = {9};
+a.swap(b);
+b.clear();
+\end{verbatim}
+\begin{opciones}
+\item b.size() vale 2 porque clear destruye valores pero mantiene su tamaño lógico.
+\item a queda vacío porque clear borra también el contenido intercambiado de a.
+\item a contiene \{9\}; b está vacío y sigue siendo utilizable; al salir del ámbito se ejecutan sus destructores automáticamente.
+\item Hay que invocar manualmente los destructores para no perder memoria.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 24
+\begin{pregunta}
+\textbf{24.} En C++17, con set<int> a = \{2,100\} y set<int> b = \{3\}, ¿qué afirmación es verdadera?
+\begin{opciones}
+\item a < b, por comparación lexicográfica de sus secuencias.
+\item a == b, porque ambos son conjuntos no vacíos.
+\item a > b, porque a tiene más elementos.
+\item a < b significa que todo elemento de a también pertenece a b.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 25
+\begin{pregunta}
+\textbf{25.} Una función comprueba que TODOS los elementos pares de a estén en b. Si a = \{1,3,5\} y b está vacío, ¿qué debe devolver una implementación correcta?
+\begin{opciones}
+\item false: ningún elemento de a está en b.
+\item false: a tiene mayor tamaño que b.
+\item No está definida si alguno de los conjuntos está vacío.
+\item true: no existe ningún elemento par de a que falte en b.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 26
+\begin{pregunta}
+\textbf{26.} La función de partición inserta los pares en cpar y los impares en cimpar, pero no vacía previamente esos conjuntos. ¿Qué resultado produce este fragmento?
+\begin{verbatim}
+set<int> c = {2, 3, 4};
+set<int> cpar = {9}, cimpar = {6};
+for (int x : c) {
+    if (x % 2 == 0) cpar.insert(x);
+    else cimpar.insert(x);
+}
+bool resultado = cpar.size() > cimpar.size();
+\end{verbatim}
+\begin{opciones}
+\item cpar = \{2,4\}, cimpar = \{3\} y resultado es true.
+\item cpar = \{2,4,9\}, cimpar = \{3,6\} y resultado es true.
+\item cpar = \{2,4,6\}, cimpar = \{3,9\} y resultado es true.
+\item cpar = \{2,4,9\}, cimpar = \{3,6\} y resultado es false.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 27
+\begin{pregunta}
+\textbf{27.} ¿Qué valores tienen copia.size(), copia.count(2) y origen.size(), en ese orden, al terminar?
+\begin{verbatim}
+multiset<int> origen = {4, 2, 4, 2, 2};
+multiset<int> copia(origen.begin(), origen.end());
+origen.erase(2);
+\end{verbatim}
+\begin{opciones}
+\item 5, 3 y 2.
+\item 2, 0 y 2.
+\item 5, 3 y 4.
+\item 2, 1 y 2.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 28
+\begin{pregunta}
+\textbf{28.} ¿Qué devuelve distance y qué posición, contando desde 1, ocupa el elemento señalado por it? Se usa insert sin pista de posición.
+\begin{verbatim}
+multiset<int, greater<int>> ms = {6, 5, 5, 4, 3, 2, 1};
+auto it = ms.insert(4);
+auto d = distance(ms.begin(), it);
+\end{verbatim}
+\begin{opciones}
+\item d vale 4; el nuevo 4 ocupa la posición 4.
+\item No se inserta: el 4 ya existía y el tamaño no cambia.
+\item d vale 4; el nuevo 4 ocupa la posición 5.
+\item d vale 3; el nuevo 4 ocupa la posición 4.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 29
+\begin{pregunta}
+\textbf{29.} ¿Qué valores se obtienen para siguiente, borrados y ms.size(), respectivamente?
+\begin{verbatim}
+multiset<int> ms = {1, 2, 2, 2, 4};
+auto it = ms.erase(ms.lower_bound(2));
+int siguiente = *it;
+auto borrados = ms.erase(2);
+\end{verbatim}
+\begin{opciones}
+\item 4, 0 y 2.
+\item 4, 3 y 1.
+\item 2, 1 y 3.
+\item 2, 2 y 2.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 30
+\begin{pregunta}
+\textbf{30.} En un multiset con un número desconocido de repeticiones de k, se necesita recorrer exactamente todas ellas. ¿Qué afirmación está garantizada en C++17, incluso si k no existe?
+\begin{opciones}
+\item El rango [lower\_bound(k), upper\_bound(k)) contiene todos los equivalentes; find(k) no garantiza señalar el primero.
+\item El rango [find(k), upper\_bound(k)) siempre contiene todos los equivalentes, porque find señala necesariamente el primero.
+\item El rango [lower\_bound(k), upper\_bound(k)] debe incluir su extremo derecho para no perder la última repetición.
+\item Si k no existe, lower\_bound(k) y upper\_bound(k) deben ser ambos end(), con independencia de las otras claves.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 31
+\begin{pregunta}
+\textbf{31.} Sea multiset<int> ms = \{2,2,5\}. Para cada una de las llamadas equal\_range(1), equal\_range(3) y equal\_range(9), sus dos iteradores son iguales. ¿A qué apuntan, respectivamente?
+\begin{opciones}
+\item Al primer 2, al segundo 2 y al 5.
+\item Al primer 2, al 5 y a end().
+\item Al primer 2, a end() y a end().
+\item A end(), a end() y a end().
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 32
+\begin{pregunta}
+\textbf{32.} Partiendo de multiset<int> ms = \{1,2,2,3,4,4,5\}, se quieren borrar todas las apariciones de los valores entre 2 y 4, incluidos ambos extremos. ¿Qué instrucción deja exactamente \{1,5\}?
+\begin{opciones}
+\item ms.erase(ms.lower\_bound(2), ms.upper\_bound(4));
+\item ms.erase(ms.lower\_bound(2), ms.lower\_bound(4));
+\item ms.erase(ms.upper\_bound(2), ms.upper\_bound(4));
+\item ms.erase(ms.lower\_bound(2), ms.upper\_bound(3));
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 33
+\begin{pregunta}
+\textbf{33.} Sean n el tamaño del contenedor y k el número de elementos equivalentes a una clave. ¿Qué descripción expresa correctamente las garantías estándar para estas operaciones, incluyendo el coste de las coincidencias?
+\begin{opciones}
+\item multiset::erase(clave) tiene coste constante porque devuelve un número y no un iterador.
+\item set::count es O(log n); multiset::count y multiset::erase(clave) son O(log n + k).
+\item Las tres operaciones son O(log n) con independencia de cuántas coincidencias haya.
+\item set::count exige recorrer siempre los n elementos; multiset::count solo inspecciona uno de los equivalentes.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 34
+\begin{pregunta}
+\textbf{34.} Si el iterador encontrado está a r incrementos de begin(), ¿cuál es la complejidad del fragmento y su peor caso respecto al tamaño n del set?
+\begin{verbatim}
+auto it = s.lower_bound(x);  // s es un set<int>
+auto posicion = distance(s.begin(), it);
+\end{verbatim}
+\begin{opciones}
+\item O(log n), porque distance aprovecha automáticamente el árbol interno.
+\item O(log n + r); en el peor caso, O(n).
+\item O(n log n), porque cada incremento del iterador realiza una búsqueda por clave.
+\item O(1), porque los iteradores almacenan obligatoriamente el índice de cada elemento.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 35
+\begin{pregunta}
+\textbf{35.} Se dispone de un iterador válido de map<string,int> no constante. ¿Qué combinación describe el tipo almacenado y las modificaciones permitidas a través del iterador?
+\begin{opciones}
+\item El elemento es pair<string,const int>: puede modificarse first, pero no second.
+\item El elemento es pair<string,int>: pueden modificarse ambos miembros y el mapa se reordena automáticamente.
+\item El elemento es pair<const string,const int>: ninguno de sus miembros puede modificarse mediante ese iterador.
+\item El elemento es pair<const string,int>: puede modificarse second, pero no asignarse una nueva clave a first.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 36
+\begin{pregunta}
+\textbf{36.} ¿Qué secuencia imprime el recorrido?
+\begin{verbatim}
+map<int,int> m = {{3,10}, {1,90}, {2,20}};
+for (auto it = m.begin(); it != m.end(); ++it)
+    cout << it->second << ' ';
+\end{verbatim}
+\begin{opciones}
+\item 10 20 90
+\item 90 10 20
+\item 10 90 20
+\item 90 20 10
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 37
+\begin{pregunta}
+\textbf{37.} ¿Cuál es el estado final y qué contiene el resultado de insert?
+\begin{verbatim}
+map<int,string> m = {{7, "antiguo"}};
+auto resultado = m.insert({7, "nuevo"});
+\end{verbatim}
+\begin{opciones}
+\item m tiene un elemento con valor antiguo; resultado.second es false y resultado.first apunta a ese elemento.
+\item m tiene un elemento con valor nuevo; resultado.second es true y resultado.first apunta a él.
+\item m contiene ambos pares porque los valores antiguo y nuevo son distintos.
+\item m conserva antiguo, pero resultado.first es end() porque la inserción no se realizó.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 38
+\begin{pregunta}
+\textbf{38.} ¿Qué valores tienen x, m.at("b") y m.size(), en ese orden?
+\begin{verbatim}
+map<string,int> m;
+int x = m["a"];
+++m["b"];
+int y = m["a"];
+\end{verbatim}
+\begin{opciones}
+\item 0, 1 y 1.
+\item El primer acceso lanza out\_of\_range y no se llega al resto del fragmento.
+\item Un valor indeterminado, 1 y 2.
+\item 0, 1 y 2.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 39
+\begin{pregunta}
+\textbf{39.} Un map<string,int> puede contener claves cuyo valor sea 0. Se quiere una condición que sea true exactamente cuando la clave k esté ausente, sin modificar el mapa ni lanzar una excepción por esa ausencia. ¿Cuál sirve?
+\begin{opciones}
+\item !m[k]
+\item m.at(k) == 0
+\item m.find(k) == m.end()
+\item m[k] == 0
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 40
+\begin{pregunta}
+\textbf{40.} Los tres fragmentos A, B y C se consideran por separado sobre el mismo mapa constante, quitando el comentario // de la línea elegida. ¿Qué ocurre en cada uno?
+\begin{verbatim}
+const map<string,int> m = {{"a", 1}};
+// A: auto x = m["a"];
+// B: auto x = m.at("b");
+// C: bool x = (m.find("b") == m.end());
+\end{verbatim}
+\begin{opciones}
+\item Ninguno compila, porque un mapa constante no admite operaciones de búsqueda.
+\item A obtiene 1; B lanza out\_of\_range; C obtiene false.
+\item A no compila; B lanza out\_of\_range; C obtiene true.
+\item A obtiene 1; B obtiene 0; C obtiene true.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 41
+\begin{pregunta}
+\textbf{41.} ¿Qué valores tienen copia, referencia y m.at(1), respectivamente, al terminar?
+\begin{verbatim}
+map<int,int> m = {{1,10}};
+auto copia = m.at(1);
+auto& referencia = m.at(1);
+copia += 5;
+referencia += 7;
+\end{verbatim}
+\begin{opciones}
+\item 15, 22 y 22.
+\item 15, 17 y 17.
+\item 15, 17 y 10.
+\item 22, 22 y 22.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 42
+\begin{pregunta}
+\textbf{42.} Tras la inserción inicial, se consideran A y B por separado, quitando el comentario // de la línea elegida. En C++17, ¿qué afirmación es correcta?
+\begin{verbatim}
+struct Dato {
+    int valor;
+    explicit Dato(int v) : valor(v) {}
+};
+map<int,Dato> m;
+m.insert({1, Dato(7)});
+// A: int x = m[1].valor;
+// B: int x = m.at(1).valor;
+\end{verbatim}
+\begin{opciones}
+\item A obtiene 7; B no compila porque at construye un Dato provisional antes de buscar.
+\item La inserción compila y tanto A como B obtienen 7, porque la clave ya existe.
+\item La declaración de m no compila: todo map exige que su tipo asociado tenga constructor por defecto.
+\item La inserción compila; A no compila porque Dato carece de constructor por defecto; B obtiene 7.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 43
+\begin{pregunta}
+\textbf{43.} ¿Qué valores tienen a.second, b.second y m.at("x"), respectivamente?
+\begin{verbatim}
+map<string,int> m = {{"x",4}};
+auto a = m.insert({"x",8});
+auto b = m.insert_or_assign("x",9);
+m["x"] = 10;
+\end{verbatim}
+\begin{opciones}
+\item false, false y 4.
+\item false, false y 10.
+\item true, true y 9.
+\item false, true y 10.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 44
+\begin{pregunta}
+\textbf{44.} ¿Cuántos elementos quedan y qué pareja se obtiene al desreferenciar m.begin()?
+\begin{verbatim}
+struct PorLongitud {
+    bool operator()(const string& a, const string& b) const {
+        return a.size() < b.size();
+    }
+};
+map<string,int,PorLongitud> m;
+m.insert({"sol",1});
+m.insert({"mar",2});
+m["luz"] = 7;
+\end{verbatim}
+\begin{opciones}
+\item Un elemento: (sol,7).
+\item Tres elementos: el primero es (sol,1).
+\item Un elemento: (luz,7).
+\item Dos elementos: (sol,1) y (luz,7).
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 45
+\begin{pregunta}
+\textbf{45.} ¿Qué imprime el fragmento, con el formato booleano numérico habitual?
+\begin{verbatim}
+map<int,int> a = {{1,100}, {2,0}};
+map<int,int> b = {{1,200}};
+cout << (a < b) << ' ' << (a == b);
+\end{verbatim}
+\begin{opciones}
+\item 1 1
+\item 0 1
+\item 0 0
+\item 1 0
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 46
+\begin{pregunta}
+\textbf{46.} ¿Qué ocurre al ejecutar el fragmento?
+\begin{verbatim}
+map<int,int> m = {{1,10}, {3,30}};
+auto it = m.find(3);
+m.insert({2,20});
+m.erase(1);
+it->second += 5;
+cout << it->first << ' ' << it->second << ' ' << m.size();
+\end{verbatim}
+\begin{opciones}
+\item El iterador cambia automáticamente a la nueva clave 2 y se imprime 2 25 2.
+\item Borrar cualquier elemento invalida todos los iteradores, aunque no señalen ese elemento.
+\item La inserción invalida todos los iteradores y la última parte tiene comportamiento indefinido.
+\item El iterador sigue siendo válido y se imprime 3 35 2.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 47
+\begin{pregunta}
+\textbf{47.} ¿Qué valores tienen mm.size() y mm.count(1), respectivamente?
+\begin{verbatim}
+multimap<int,string> mm;
+mm.insert({1,"a"});
+mm.insert({1,"a"});
+mm.insert({1,"b"});
+\end{verbatim}
+\begin{opciones}
+\item 1 y 1, porque cada inserción sustituye el valor anterior.
+\item 3 y 1, porque count cuenta claves distintas.
+\item 2 y 2, porque solo se permiten valores asociados diferentes para una misma clave.
+\item 3 y 3.
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 48
+\begin{pregunta}
+\textbf{48.} En un multimap<int,int> mm se quiere duplicar el valor asociado de todas las entradas con clave k, sin tocar otras claves. El código debe funcionar también si k está ausente. ¿Qué fragmento cumple siempre el objetivo?
+\begin{opciones}
+\item auto r = mm.equal\_range(k); for (auto it = r.first; it != r.second; ++it) it->second *= 2;
+\item auto it = mm.find(k); if (it != mm.end()) it->second *= 2;
+\item for (auto it = mm.lower\_bound(k); it != mm.end(); ++it) it->second *= 2;
+\item auto r = mm.equal\_range(k); for (auto it = r.first; it != r.second; ++it) it->first *= 2;
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 49
+\begin{pregunta}
+\textbf{49.} Dado multimap<int,int> mm, ¿qué fragmento está soportado de forma portable por la interfaz de C++17?
+\begin{opciones}
+\item bool insertado = mm.insert(\{2,10\}).second;
+\item mm.at(2) = 20;
+\item mm[2] = 20;
+\item auto it = mm.insert(\{2,10\}); it->second = 20;
+\end{opciones}
+\end{pregunta}
+
+% Pregunta 50
+\begin{pregunta}
+\textbf{50.} ¿Qué entradas quedan, en orden de recorrido, y a qué entrada apunta siguiente?
+\begin{verbatim}
+multimap<int,char,greater<int>> mm = {
+    {5,'a'}, {3,'b'}, {3,'c'}, {1,'d'}
+};
+auto siguiente = mm.erase(mm.lower_bound(4), mm.upper_bound(3));
+\end{verbatim}
+\begin{opciones}
+\item Quedan (3,b), (3,c) y (1,d); siguiente apunta a (3,b).
+\item Solo queda (5,a); siguiente es end().
+\item Quedan (5,a) y (1,d); siguiente apunta a (1,d).
+\item Quedan todas: lower\_bound(4) es end() porque la clave 4 no existe.
+\end{opciones}
+\end{pregunta}
+\clearpage
+\begin{center}
+{\LARGE\bfseries Solucionario}\par\vspace{2mm}
+{\large Plantilla de respuestas y explicación de cada pregunta}
+\end{center}
+Las referencias corresponden a las \textbf{páginas físicas} de
+\texttt{6.0-NOlineales.pdf}, contando la primera página como 1.
+\begin{center}
+\renewcommand{\arraystretch}{1.65}
+\setlength{\tabcolsep}{9pt}
+\begin{tabular}{|r|c|r|c|r|c|r|c|r|c|}
+\hline
+\textbf{N.º} & \textbf{Resp.} & \textbf{N.º} & \textbf{Resp.} & \textbf{N.º} & \textbf{Resp.} & \textbf{N.º} & \textbf{Resp.} & \textbf{N.º} & \textbf{Resp.} \\
+\hline
+1 & \textbf{B} & 11 & \textbf{D} & 21 & \textbf{A} & 31 & \textbf{B} & 41 & \textbf{B} \\
+\hline
+2 & \textbf{C} & 12 & \textbf{B} & 22 & \textbf{A} & 32 & \textbf{A} & 42 & \textbf{D} \\
+\hline
+3 & \textbf{C} & 13 & \textbf{C} & 23 & \textbf{C} & 33 & \textbf{B} & 43 & \textbf{B} \\
+\hline
+4 & \textbf{B} & 14 & \textbf{B} & 24 & \textbf{A} & 34 & \textbf{B} & 44 & \textbf{A} \\
+\hline
+5 & \textbf{A} & 15 & \textbf{C} & 25 & \textbf{D} & 35 & \textbf{D} & 45 & \textbf{D} \\
+\hline
+6 & \textbf{B} & 16 & \textbf{A} & 26 & \textbf{B} & 36 & \textbf{D} & 46 & \textbf{D} \\
+\hline
+7 & \textbf{C} & 17 & \textbf{A} & 27 & \textbf{A} & 37 & \textbf{A} & 47 & \textbf{D} \\
+\hline
+8 & \textbf{C} & 18 & \textbf{A} & 28 & \textbf{C} & 38 & \textbf{D} & 48 & \textbf{A} \\
+\hline
+9 & \textbf{C} & 19 & \textbf{D} & 29 & \textbf{D} & 39 & \textbf{C} & 49 & \textbf{D} \\
+\hline
+10 & \textbf{B} & 20 & \textbf{B} & 30 & \textbf{A} & 40 & \textbf{C} & 50 & \textbf{C} \\
+\hline
+\end{tabular}
+\end{center}
+\bigskip
+\textbf{Cómo revisar el test.} Además de comprobar la letra, contrasta el razonamiento con tu respuesta. Las explicaciones distinguen los efectos del código y las garantías de la biblioteca estándar.
+\newpage
+
+\begin{respuesta}
+\textbf{1. Respuesta B · Elección de contenedores}\par
+{\small Teoría: páginas 2–5, 27–30, 58–64, 88–90.}\par
+El diccionario requiere clave única con valor asociado. El registro requiere varias parejas por clave y permite parejas idénticas, por lo que encaja en multimap. Un set de parejas perdería las reservas exactamente repetidas.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{2. Respuesta C · Garantías e implementación}\par
+{\small Teoría: páginas 2–3, 30, 90.}\par
+La interfaz y las garantías de complejidad son el contrato. No se exige una arquitectura interna concreta. Buscar por clave tampoco implica usar una tabla hash ni tener coste constante.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{3. Respuesta C · Cabeceras y parámetros de plantilla}\par
+{\small Teoría: páginas 9, 21, 31, 54, 62–64.}\par
+set<T,Comp> y map<Key,T,Comp> no tienen la misma lista de parámetros. Las cabeceras propias son <set>, <map>, <functional>, <string> y <utility>. No conviene depender de que una implementación incluya unas desde otras.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{4. Respuesta B · Iteradores bidireccionales}\par
+{\small Teoría: páginas 6, 13, 37, 52, 81, 90.}\par
+En un contenedor no vacío se puede retroceder desde end para llegar al último. end no se desreferencia; los iteradores son bidireccionales, sin suma de desplazamientos, y no se puede retroceder desde begin.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{5. Respuesta A · Equivalencia determinada por el comparador}\par
+{\small Teoría: páginas 9, 18, 21, 54.}\par
+Dos claves son equivalentes cuando ninguna precede a la otra según Comp. sol y mar tienen la misma longitud, aunque operator== sea falso. La segunda inserción no reemplaza el elemento y find utiliza esa misma equivalencia.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{6. Respuesta B · Comparador estricto}\par
+{\small Teoría: páginas 9, 21, 54, 63.}\par
+La comparación debe ser estricta. Con >=, cada elemento precedería a sí mismo. No se puede justificar el comportamiento del contenedor bajo un comparador que viola sus requisitos, ni utilizarlo para simular multiset.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{7. Respuesta C · Cadenas C y comparación por contenido}\par
+{\small Teoría: páginas 21, 54, 84.}\par
+strcmp compara contenidos y devuelve 0 para ambos arrays. Cmp no ordena uno antes del otro y set rechaza el segundo como equivalente. Sin ese comparador, almacenar punteros no implica comparar el texto al que apuntan.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{8. Respuesta C · Constructor por rango y orden del destino}\par
+{\small Teoría: páginas 10, 22–24, 56.}\par
+El constructor por rango usa el comparador del destino: b queda ascendente. El primer borrado elimina 1 y 2, excluyendo el 3. El 5 sigue presente y el segundo borrado devuelve 1. La figura de la p.24 no sigue correctamente el código.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{9. Respuesta C · Copia y asignación}\par
+{\small Teoría: páginas 10–11, 20, 33, 53, 65, 82.}\par
+Copia y asignación producen contenedores independientes de enteros. clear solo vacía a; la asignación posterior copia el contenido de b. Borrar después de b no modifica a.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{10. Respuesta B · Recorrido inverso y centinelas}\par
+{\small Teoría: páginas 6, 13, 22, 52.}\par
+La secuencia ordinaria es 8,5,2; el recorrido inverso la invierte y comienza en 2. rend es un centinela que no debe desreferenciarse, igual que end en el recorrido ordinario.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{11. Respuesta D · Resultado de insert en set}\par
+{\small Teoría: páginas 15, 22–23.}\par
+insert devuelve pair<iterator,bool>. Si encuentra una clave equivalente, no inserta y el booleano es false, pero el iterador apunta al elemento ya existente, no a end.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{12. Respuesta B · emplace y construcción}\par
+{\small Teoría: páginas 16–18.}\par
+emplace recibe argumentos de construcción pero conserva las reglas de unicidad del set. Solo el precio decide equivalencia. En set devuelve un par con iterador y booleano; en multiset devuelve un iterador. En C++17 es necesario el constructor indicado, ausente en el ejemplo de la p.18.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{13. Respuesta C · Inmutabilidad de claves}\par
+{\small Teoría: páginas 9, 20, 31, 57.}\par
+Las claves no se modifican a través de iteradores porque eso podría romper el orden. El contenedor puede cambiar mediante inserciones y borrados, lo cual no significa que sus claves sean asignables. set no tiene operator[].
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{14. Respuesta B · swap de iteradores y de elementos}\par
+{\small Teoría: páginas 11, 20, 39, 80.}\par
+Se intercambian los objetos iterador, no las claves almacenadas. Intercambiar *i y *j requeriría modificar claves constantes y no compila. El swap entre contenedores completos es una operación diferente y válida.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{15. Respuesta C · find no devuelve un booleano}\par
+{\small Teoría: páginas 12, 25, 41, 67.}\par
+find devuelve un iterador, y la ausencia se representa mediante end. No se interpreta el iterador como un booleano. Desreferenciar el resultado cuando no existe x produce comportamiento indefinido. La expresión !find de la p.25 es una errata.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{16. Respuesta A · lower\_bound y upper\_bound en set}\par
+{\small Teoría: páginas 12, 14, 44–51.}\par
+Con orden creciente, lower\_bound da el primer valor >= clave y upper\_bound el primero > clave. No exigen que la clave exista. Cuando no queda ningún candidato, devuelven end.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{17. Respuesta A · Bounds con orden descendente}\par
+{\small Teoría: páginas 21–22, 42–51, 54–55.}\par
+Los límites siguen Comp. Con greater, lower\_bound(6) busca el primer elemento que no sea >6: 4. upper\_bound(7) busca el primero estrictamente posterior al grupo de 7 según ese orden: también 4.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{18. Respuesta A · equal\_range y clave ausente}\par
+{\small Teoría: páginas 14, 43, 68.}\par
+equal\_range devuelve \{lower\_bound,upper\_bound\}. Si falta la clave, el rango es vacío, pero sus extremos se sitúan en el punto de inserción, que aquí está ante 30. Solo serían end si no hubiera una clave posterior según el orden.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{19. Respuesta D · Precondiciones de erase}\par
+{\small Teoría: páginas 19, 35–38, 70–71.}\par
+Borrar por clave ausente es válido y devuelve el número de elementos eliminados: 0. Borrar por posición exige un iterador desreferenciable. Que el contenedor no esté vacío no basta: end sigue siendo inválido como posición a borrar.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{20. Respuesta B · Rangos y búsqueda fallida}\par
+{\small Teoría: páginas 10, 19, 24, 36, 56.}\par
+find(4) devuelve end. El rango [begin,end) contiene todos los elementos y es válido. Si se quería borrar solo los menores que 4, el límite adecuado era lower\_bound(4). end puede ser límite final, aunque no posición individual para erase.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{21. Respuesta A · Retorno del borrado por posición}\par
+{\small Teoría: páginas 19, 35, 38, 70–71.}\par
+En C++17 erase(pos) elimina el elemento y devuelve un iterador al siguiente. El iterador i al elemento borrado deja de ser válido. Borrar el último devolvería end, pero aquí hay un 5 detrás.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{22. Respuesta A · Borrado durante un recorrido}\par
+{\small Teoría: páginas 13, 19, 35–38, 81.}\par
+La primera variante usa el siguiente iterador válido que devuelve erase y avanza una sola vez. La segunda incrementa un iterador invalidado; la tercera salta elementos y puede incrementar end; la última borra los impares.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{23. Respuesta C · swap, clear, capacidad y destructor}\par
+{\small Teoría: páginas 5, 11, 34, 39–40, 53, 66, 80, 82.}\par
+swap intercambia contenidos completos. Después clear elimina los elementos que ahora están en b, no destruye el propio contenedor. b.empty() es true, b.size() es 0 y se puede reutilizar; los objetos automáticos se destruyen al terminar su ámbito.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{24. Respuesta A · Operadores relacionales}\par
+{\small Teoría: páginas 20, 53, 82.}\par
+Los operadores relacionales no comparan cardinalidades ni expresan inclusión de conjuntos. Se comparan las secuencias lexicográficamente: el primer par distinto es 2 frente a 3, y 2 < 3 determina el resultado.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{25. Respuesta D · Inclusión selectiva y caso vacío}\par
+{\small Teoría: páginas 25.}\par
+La condición solo restringe los pares de a. Como no hay ninguno, no hay contraejemplo y la condición universal se cumple. No se está comprobando la inclusión de todo a ni una relación entre tamaños.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{26. Respuesta B · Partición y parámetros de salida}\par
+{\small Teoría: páginas 26.}\par
+insert conserva los elementos que ya había en los conjuntos de salida; tampoco los reclasifica según su paridad. Por eso quedan 3 elementos en cpar y 2 en cimpar. Para que las salidas sean exactamente la partición de c, deben vaciarse antes o exigirse inicialmente vacías y distintas del conjunto de entrada.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{27. Respuesta A · Multiset: tamaño, multiplicidad y construcción por rango}\par
+{\small Teoría: páginas 28–34, 41, 56.}\par
+El constructor por rango conserva todas las repeticiones porque el destino también es un multiset. La copia es un contenedor independiente y no cambia al borrar en origen. erase(2) elimina allí las tres ocurrencias de 2, de modo que origen solo conserva los dos 4.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{28. Respuesta C · Inserción entre equivalentes en orden descendente}\par
+{\small Teoría: páginas 38, 54–55.}\par
+En C++17, esta inserción sitúa el nuevo equivalente al final del grupo de equivalentes ya existente. El recorrido queda 6, 5, 5, 4, 4, 3, 2, 1 y el iterador devuelto señala el segundo 4. distance cuenta los cuatro incrementos desde begin, mientras que la posición humana empieza en 1.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{29. Respuesta D · Borrado por iterador y por clave en multiset}\par
+{\small Teoría: páginas 35–40.}\par
+erase(iterador) borra solo el elemento señalado y devuelve un iterador al siguiente, que aquí sigue siendo un 2. Después quedan dos ocurrencias de 2 y erase(2) elimina ambas, devolviendo 2. El contenido final es \{1,4\}.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{30. Respuesta A · Localización completa de elementos equivalentes}\par
+{\small Teoría: páginas 41–51.}\par
+lower\_bound delimita el primer equivalente y upper\_bound el elemento posterior al último, usando un rango semiabierto. Si no hay coincidencias, ambos límites son iguales y el rango es vacío. find devuelve algún elemento equivalente cuando existe, sin garantizar que sea el primero del grupo.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{31. Respuesta B · Equal\_range para claves ausentes}\par
+{\small Teoría: páginas 43–51, 68.}\par
+Una clave ausente produce un rango vacío en su punto de inserción según el orden del contenedor. El 1 se insertaría antes del primer 2 y el 3 antes del 5. Solo el 9 queda después de todos los elementos, por lo que sus dos límites son end().
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{32. Respuesta A · Borrado de un intervalo inclusivo de valores}\par
+{\small Teoría: páginas 36, 40, 45–51.}\par
+El rango de erase excluye su segundo iterador. lower\_bound(2) incluye el primer 2 y upper\_bound(4) marca el elemento posterior al último 4. Usar lower\_bound(4) conservaría los 4, mientras que empezar en upper\_bound(2) conservaría los 2.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{33. Respuesta B · Complejidad y coste de las coincidencias}\par
+{\small Teoría: páginas 12, 30, 35, 41, 49, 67–69.}\par
+En set puede haber como máximo una coincidencia y count tiene complejidad logarítmica. En multiset, count y el borrado por clave añaden un coste proporcional a las k coincidencias. Ese término permite un peor caso lineal cuando casi todos los elementos son equivalentes.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{34. Respuesta B · Coste de obtener la posición de un iterador}\par
+{\small Teoría: páginas 6, 23, 49, 55, 90.}\par
+La búsqueda mediante lower\_bound es logarítmica. Los iteradores de set son bidireccionales, de modo que distance avanza por el recorrido para contar r pasos. Si el resultado está cerca de end(), calcular su posición puede dominar el coste y hacerlo lineal.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{35. Respuesta D · Tipo del elemento de map e inmutabilidad de la clave}\par
+{\small Teoría: páginas 62–63, 81, 85–86.}\par
+El tipo value\_type de map<Key,T> es pair<const Key,T>. La clave es constante dentro del elemento para conservar el orden y las invariantes del mapa. El valor asociado sí puede modificarse mediante un iterador no constante.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{36. Respuesta D · Recorrido de map según las claves}\par
+{\small Teoría: páginas 61, 63, 85–86.}\par
+El comparador de map ordena las claves, que se recorren como 1, 2 y 3. Los valores asociados a esas claves son 90, 20 y 10. Ni los valores ni el orden de escritura de los pares en el inicializador determinan el recorrido.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{37. Respuesta A · Insert de una clave ya presente}\par
+{\small Teoría: páginas 71, 73, 75.}\par
+La unicidad se decide por la clave, por lo que un valor asociado distinto no permite insertar un segundo elemento con clave 7. insert conserva el valor anterior. El booleano informa de que no se insertó y el iterador permite acceder al elemento que ya existía.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{38. Respuesta D · Inserción implícita y valor inicial con operator[]}\par
+{\small Teoría: páginas 72–75, 79, 83.}\par
+Cuando una clave no existe, operator[] inserta su elemento con el int inicializado a 0. El incremento de b lo deja en 1 y la segunda lectura de a reutiliza el elemento ya existente. Leer mediante corchetes puede, por tanto, aumentar el tamaño del mapa.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{39. Respuesta C · Consultar ausencia sin insertar}\par
+{\small Teoría: páginas 67–69, 74–79.}\par
+find distingue la ausencia mediante end() y no inserta elementos. Las expresiones con corchetes pueden crear la clave y, además, confunden ausencia con un valor 0 que ya estaba almacenado. at no inserta, pero lanza out\_of\_range si falta la clave.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{40. Respuesta C · Map constante, consulta y excepción}\par
+{\small Teoría: páginas 76, 78–79.}\par
+operator[] no dispone de una sobrecarga para mapas constantes, aunque la clave consultada exista. at sí tiene una versión const, pero sigue lanzando out\_of\_range para una clave ausente. find también admite mapas constantes y devuelve end() cuando no encuentra la clave.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{41. Respuesta B · Referencia devuelta por at frente a copia con auto}\par
+{\small Teoría: páginas 78, 86.}\par
+at devuelve una referencia al valor almacenado en un mapa no constante. Sin embargo, la declaración con auto sin \& crea una copia independiente del int. Solo la modificación a través de referencia cambia el valor de m, que pasa de 10 a 17.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{42. Respuesta D · Tipo asociado sin constructor por defecto}\par
+{\small Teoría: páginas 75–76, 78.}\par
+El mapa puede almacenar objetos Dato proporcionados explícitamente a insert, aunque Dato no pueda construirse sin argumentos. operator[] necesita poder inicializar un valor cuando falta la clave; que esta exista en tiempo de ejecución no elimina ese requisito de compilación. at accede al objeto ya existente sin construir otro.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{43. Respuesta B · Insert, insert\_or\_assign y asignación con corchetes}\par
+{\small Teoría: páginas 73–77.}\par
+insert no sustituye el 4 y devuelve false al encontrar la clave existente. insert\_or\_assign sí asigna 9, pero su booleano también es false porque se asignó sobre un elemento existente en vez de insertarse uno nuevo. Finalmente, la asignación a la referencia devuelta por m["x"] deja el valor en 10.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{44. Respuesta A · Equivalencia de claves mediante un comparador personalizado}\par
+{\small Teoría: páginas 18, 63, 84.}\par
+Las tres cadenas son equivalentes para este comparador porque tienen la misma longitud: ninguna precede a otra. Por ello, la inserción de mar no crea un elemento y el acceso con luz encuentra el que ya existe. La asignación cambia su valor asociado a 7, pero conserva la clave original sol.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{45. Respuesta D · Comparación lexicográfica de mapas}\par
+{\small Teoría: páginas 82.}\par
+En C++17 los mapas se comparan lexicográficamente como secuencias de parejas. Las primeras parejas tienen la misma clave 1, pero sus valores 100 y 200 ya deciden que a es menor. El mayor tamaño de a no cambia esa decisión y los mapas tampoco son iguales.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{46. Respuesta D · Validez de iteradores tras inserciones y borrados}\par
+{\small Teoría: páginas 70–71, 85–86.}\par
+La inserción en map no invalida los iteradores existentes. Un borrado invalida los correspondientes al elemento borrado; aquí se elimina la clave 1 y el iterador señala la 3. Por eso sigue permitiendo modificar su valor asociado, mientras el mapa conserva las claves 2 y 3.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{47. Respuesta D · Multimap y repetición del par completo}\par
+{\small Teoría: páginas 59, 64, 88–90.}\par
+multimap permite repetir claves y también repetir exactamente la misma pareja clave-valor. Por tanto, las tres inserciones añaden elementos. count(1) cuenta las entradas cuya clave es equivalente a 1, no el número de claves distintas ni de valores diferentes.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{48. Respuesta A · Modificar todas las asociaciones de una clave}\par
+{\small Teoría: páginas 49–51, 68, 86, 88–89.}\par
+equal\_range delimita exactamente las entradas de la clave mediante un rango semiabierto y vacío cuando no hay coincidencias. Modificar second cambia los valores asociados sin alterar las claves. find solo permite localizar una coincidencia, recorrer hasta end puede afectar otras claves y asignar a first no está permitido.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{49. Respuesta D · Interfaz de inserción y acceso de multimap}\par
+{\small Teoría: páginas 88–90.}\par
+La inserción de una pareja en multimap devuelve un iterador al elemento recién insertado, cuyo second puede modificarse. No devuelve el pair<iterator,bool> de map, porque las claves repetidas están admitidas. multimap tampoco proporciona operator[] ni at para seleccionar un único valor por clave.
+\end{respuesta}
+
+\begin{respuesta}
+\textbf{50. Respuesta C · Límites y borrado con comparador descendente}\par
+{\small Teoría: páginas 42–51, 54–56, 84, 88–90.}\par
+Con greater<int>, el recorrido es descendente: lower\_bound(4) señala el primer 3, que es la primera clave que no precede a 4 según ese comparador. upper\_bound(3) señala el 1, posterior al grupo completo de claves 3. El borrado excluye ese extremo derecho, elimina los dos 3 y devuelve el iterador al 1.
+\end{respuesta}
+\end{document}
