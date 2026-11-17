@@ -17,6 +17,7 @@
  * entonces debe devolver:
  * recuento = {
  *     1  -> {0,5},
+
  *     3  -> {0,1,2,5},
  *     5  -> {2,5},
  *     6  -> {3},
@@ -28,7 +29,6 @@
  *
  * Las claves quedan ordenadas en el map.
  */
-
 #include <list>
 #include <map>
 #include <set>
@@ -36,5 +36,19 @@
 
 using namespace std;
 
+void esta_en_conjunto(vector<set<int>>& v, map< int, list<int >>& recuento){
+    recuento.clear();
+    for ( size_t i=0; i < v.size() ; ++i){
+        // v[i] es un set 
+            // -> i indica la posicion en el vector
+            // -> i NO indica el valor de una llave
+        recuento[i] = 
+    }
+}
+
 int main() {
+
+    vector<set<int>> v = {{1,20,3}, {20,3,45}, {3,45,5,93}, {20,45,6,8}, {93}, {1,3,5}};
+
+    esta_en_conjunto( v, mi_map);
 }
