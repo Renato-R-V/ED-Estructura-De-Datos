@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "/home/renato/Desktop/ED-Estructura-De-Datos/practicas/P3_material/material"
+    "cmake.sourceDirectory": "/home/renato/Desktop/ED-Estructura-De-Datos/practicas/P3_material/material",
+    "sonarlint.pathToCompileCommands": "${workspaceFolder}/build/compile_commands.json"
 }

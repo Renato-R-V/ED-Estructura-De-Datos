@@ -12,7 +12,10 @@ using namespace std;
 /**
  * @brief TDA Dictionary
  * @details Almacena las palabras de un fichero de texto y permite iterar sobre ellas
- *
+ * 
+ * Usa std::set<std::string> 
+ *    - guarda solo palabras, sin duplicados.
+ *    - ej: {casa, perro, árbol}
  */
 class Dictionary{
 private:

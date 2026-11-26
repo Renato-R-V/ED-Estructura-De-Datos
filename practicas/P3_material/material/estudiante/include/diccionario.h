@@ -1,6 +1,17 @@
 #ifndef _DICCIONARIO_H
 #define _DICCIONARIO_H
 
+
+/** 
+1. Añadir la clase iterator y const_iterator dentro de Diccionario. 
+2. Implementar todos los métodos descritos en diccionario.h en diccionario.cpp
+3. Crear el programa usodiccionario que es el ejecutable asociado al fichero 
+usodiccionario.cpp. 
+4. Documentar todos los métodos con doxygen
+*/
+
+
+
 #include <iostream>
 #include <string>
 #include <list>
@@ -10,9 +21,10 @@ using namespace std;
 
 
 
-/*Tipo elemento que define el diccionario. T es el tipo de dato asociado a una clave que
-no se repite (DNI p.ej.) y list<U> es una lista de datos (string p.ej) asociados a la clave
-de tipo T. El diccionario está ordenado de menor a mayor clave.
+/**
+ * @brief Tipo elemento que define el diccionario. 
+ * @tparam T es el tipo de dato asociado a una clave
+ * @tparam U list<U> es una lista de datos (string p.ej) asociados a la clave
  */
 template <class T, class U>
 struct data {
@@ -22,15 +34,14 @@ struct data {
 
 
 
-/*Comparador de datos. Ordena 2 registros de acuerdo a la clave de tipo T. Puede usarse como
-un funtor.
+/**
+ * @brief Comparador de datos. Ordena 2 registros de acuerdo a la clave de tipo T. 
  */
 template <class T, class U>
 bool operator<(const data<T, U> &d1, const data <T, U>&d2) {
     if (d1.clave < d2.clave)
         return true;
     return false;
-
 }
 
 
