@@ -1,25 +1,29 @@
-#ifndef __DICTIONARY_H__
-#define __DICTIONARY_H__
+/**
+ * @file dictionary.h
+ * @brief Interfaz de Dictionary y sus iteradores.
+ * @author Renato Ramirez Vida
+ */
 
+#ifndef DICTIONARY_H
+#define DICTIONARY_H
+
+#include <iosfwd>
 #include <set>
 #include <string>
-#include <fstream>
 #include <vector>
-#include <utility>
-
-using namespace std;
 
 /**
- * @brief TDA Dictionary
- * @details Almacena las palabras de un fichero de texto y permite iterar sobre ellas
- * 
- * Usa std::set<std::string> 
- *    - guarda solo palabras, sin duplicados.
- *    - ej: {casa, perro, árbol}
+ * @brief Diccionario de palabras sin definiciones asociadas.
+ * @details Almacena palabras que pueden cargarse desde un fichero de texto.
+ * @invariant El conjunto conserva las palabras únicas en el orden de @c std::string.
+ * @author Renato Ramirez Vida
+ * @note Se utilizó Codex para completar las operaciones del conjunto,
+ *       corregir los iteradores y probar la lectura con los ficheros de la práctica.
  */
 class Dictionary{
 private:
-  set<string> words;
+  /// Conjunto ordenado de palabras.
+  std::set<std::string> words;
 public:
 
   /**
@@ -41,7 +45,7 @@ public:
   /**
    * @brief Destructor
    *
-   * Limpia todos los elementos del Dictionary antes de borrarlo
+   * Libera el conjunto de palabras.
    */
   ~Dictionary();
 
@@ -61,36 +65,34 @@ public:
 
   /**
    * @brief Devuelve las palabras en el diccionario con una longitud dada
-   * @param length Longitud de las palabras buscadas
-   * @return Vector de palabras con la longitud desdeada
+   * @param length Longitud en bytes de las palabras buscadas.
+   * @return Vector de palabras con la longitud deseada en orden alfabético.
    */
-  vector<string> wordsOfLength(int length);
+  std::vector<std::string> wordsOfLength(int length);
 
   /**
-   * @brief Indica si una palabra esta en el diccionario o no.
+   * @brief Comprueba si una palabra está en el diccionario.
    *
-   * Este método comprueba si una determinada palabra se encuentra o no en el dicccionario
-   *
-   * @param palabra: la palabra que se quiere buscar.
+   * @param val Palabra que se quiere buscar.
    * @return Booleano indicando si la palabra existe o no en el diccionario
    */
-  bool exists(const string& val)const{return words.count(val) > 0;}
+  bool exists(const std::string& val) const { return words.count(val) > 0; }
 
   /**
-   * @brief Indica el numero de apariciones de una letra.
-   * @param c letra a buscar.
-   * @return Un entero indicando el numero de apariciones.
+   * @brief Cuenta las apariciones de un carácter en todas las palabras.
+   * @param c Carácter de un byte que se busca.
+   * @return Número total de apariciones.
    */
   int getOccurrences(const char c);
 
   /**
-   * @brief Añade al diccionario actual el que se pasa como argumento
-   * @param dic diccionario pasado como argumento.
+   * @brief Incorpora las palabras de otro diccionario al conjunto actual.
+   * @param dic Diccionario del que se copian las palabras.
    */
   void anade(const Dictionary &dic);
 
   /**
-   * @brief Comprueba si el diccionario está vacio.
+   * @brief Comprueba si el diccionario está vacío.
    * @return true si el diccionario está vacío, false en caso contrario
    */
   bool empty()const{return words.empty();}
@@ -102,92 +104,213 @@ public:
    *
    * @return Booleano que indica si la palabra se ha borrado del diccionario
    */
-  bool erase(const string &val){return words.erase(val) > 0;}
+  bool erase(const std::string& val) { return words.erase(val) > 0; }
 
   /**
    * @brief Inserta una palabra en el diccionario
    *
-   * @param val palaba a insertar en el diccionario
+   * @param val Palabra que se quiere insertar.
    * @return Booleano que indica si la inserción ha tenido éxito. Una palabra se inserta
    * con éxito si no existía previamente en el diccionario
    */
-  bool insert(const string &val);
+  bool insert(const std::string& val);
 
 
   /**
-   * @brief Sobrecarga del operador de asignación
+   * @brief Sustituye las palabras por una copia de otro diccionario.
+   * @param dic Diccionario de origen.
+   * @return Referencia a este diccionario.
    */
   Dictionary& operator=(const Dictionary &dic);
 
   /**
    * @brief Sobrecarga del operador de entrada
    *
-   * Permite leer las palabras de un fichero de texto e introducirlas en el
-   * diccionario
+   * Reemplaza el contenido con las palabras separadas por espacios en blanco
+   * que se leen hasta el final del flujo.
    *
    * @param is Flujo de entrada
    * @param dic Diccionario a rellenar
    * @return Flujo de entrada para poder encadenar el operador
    */
-  friend istream& operator>>(istream &is, Dictionary &dic);
+  friend std::istream& operator>>(std::istream& is, Dictionary& dic);
 
   /**
    * @brief Sobrecarga del operador de salida
    *
-   * Permite imprimir el diccionario completo a un flujo de salida
+   * Escribe una palabra por línea en orden alfabético.
    *
    * @param os Flujo de salida, donde imprimir el diccionario
    * @param dic Diccionario a imprimir
    * @return Flujo de salida, para poder encadenar el operador
    */
-  friend ostream& operator<<(ostream &os, const Dictionary &dic);
+  friend std::ostream& operator<<(std::ostream& os, const Dictionary& dic);
 
-  class iterator{
+  /// @brief Permite recorrer las palabras en ambos sentidos.
+  class iterator {
   private:
-    set<string>::iterator it;
+    /// Posición en el conjunto de palabras.
+    std::set<std::string>::iterator it;
+
   public:
-    iterator(){}
-    iterator(const set<string>::iterator& otro):it(otro){}
-    iterator(const iterator& otro):it(otro.it){}
-    ~iterator(){}
-    iterator& operator=(const set<string>::iterator& otro){it=otro;return *this;}
-    iterator& operator=(const iterator& otro){it=otro.it;return *this;}
-    string operator*()const{return *it;}
-    iterator& operator++(){++it;return *this;}
-    iterator& operator--(){--it;return *this;}
-    iterator& operator++(int){it++;return *this;}
-    iterator& operator--(int){it--;return *this;}
-    bool operator!=(const iterator& otro){return it != otro.it;}
-    bool operator==(const iterator& otro){return it == otro.it;}
+    /// Construye un iterador sin posición asociada.
+    iterator() : it() {}
+
+    /**
+     * @brief Construye un iterador a partir de una posición del conjunto.
+     * @param otro Posición que se quiere recorrer.
+     */
+    iterator(const std::set<std::string>::iterator& otro) : it(otro) {}
+
+    /**
+     * @brief Asigna una posición del conjunto.
+     * @param otro Posición que se asigna.
+     * @return Referencia a este iterador.
+     */
+    iterator& operator=(const std::set<std::string>::iterator& otro) {
+      it = otro;
+      return *this;
+    }
+
+    /// @brief Accede a la palabra en la posición actual.
+    /// @pre El iterador apunta a una palabra del conjunto.
+    /// @return Referencia de solo lectura a la palabra.
+    const std::string& operator*() const { return *it; }
+
+    /// @brief Avanza al siguiente elemento.
+    /// @return Referencia a este iterador ya avanzado.
+    iterator& operator++() {
+      ++it;
+      return *this;
+    }
+
+    /// @brief Retrocede al elemento anterior.
+    /// @pre Hay una palabra antes de la posición actual.
+    /// @return Referencia a este iterador ya desplazado.
+    iterator& operator--() {
+      --it;
+      return *this;
+    }
+
+    /// @brief Avanza al siguiente elemento.
+    /// @return Copia del iterador antes del avance.
+    iterator operator++(int) {
+      iterator anterior(*this);
+      ++(*this);
+      return anterior;
+    }
+
+    /// @brief Retrocede al elemento anterior.
+    /// @pre Hay una palabra antes de la posición actual.
+    /// @return Copia del iterador antes del retroceso.
+    iterator operator--(int) {
+      iterator anterior(*this);
+      --(*this);
+      return anterior;
+    }
+
+    /// @brief Comprueba si las posiciones son distintas.
+    /// @param otro Iterador con el que se compara.
+    /// @return true si las posiciones son distintas.
+    bool operator!=(const iterator& otro) const { return it != otro.it; }
+
+    /// @brief Comprueba si las posiciones coinciden.
+    /// @param otro Iterador con el que se compara.
+    /// @return true si las posiciones coinciden.
+    bool operator==(const iterator& otro) const { return it == otro.it; }
   };
 
   /**
-   * @brief Class const_iterator
-   * @details Se hace para poder iterar sobre los elementos de tipo LettersSet que sean constantes
+   * @brief Permite recorrer un diccionario constante en ambos sentidos.
    */
-  class const_iterator{
+  class const_iterator {
   private:
-    set<string>::const_iterator const_it;
+    /// Posición de solo lectura en el conjunto de palabras.
+    std::set<std::string>::const_iterator const_it;
+
   public:
-    const_iterator(){}
-    const_iterator(const set<string>::const_iterator& otro):const_it(otro){}
-    const_iterator(const const_iterator& otro):const_it(otro.const_it){}
-    ~const_iterator(){}
-    const_iterator& operator=(const set<string>::const_iterator& otro){const_it = otro;return *this;}
-    const_iterator& operator=(const const_iterator& otro){const_it = otro.const_it;return *this;}
-    const string operator*()const{return *const_it;}
-    const_iterator& operator++(){++const_it;return *this;}
-    const_iterator& operator--(){--const_it;return *this;}
-    const_iterator& operator++(int){const_it++;return *this;}
-    const_iterator& operator--(int){const_it--;return *this;}
-    bool operator!=(const const_iterator& otro){return const_it != otro.const_it;}
-    bool operator==(const const_iterator& otro){return const_it == otro.const_it;}
+    /// Construye un iterador sin posición asociada.
+    const_iterator() : const_it() {}
+
+    /**
+     * @brief Construye un iterador a partir de una posición del conjunto.
+     * @param otro Posición que se quiere recorrer.
+     */
+    const_iterator(const std::set<std::string>::const_iterator& otro) : const_it(otro) {}
+
+    /**
+     * @brief Asigna una posición del conjunto.
+     * @param otro Posición que se asigna.
+     * @return Referencia a este iterador.
+     */
+    const_iterator& operator=(const std::set<std::string>::const_iterator& otro) {
+      const_it = otro;
+      return *this;
+    }
+
+    /// @brief Accede a la palabra en la posición actual.
+    /// @pre El iterador apunta a una palabra del conjunto.
+    /// @return Referencia de solo lectura a la palabra.
+    const std::string& operator*() const { return *const_it; }
+
+    /// @brief Avanza al siguiente elemento.
+    /// @return Referencia a este iterador ya avanzado.
+    const_iterator& operator++() {
+      ++const_it;
+      return *this;
+    }
+
+    /// @brief Retrocede al elemento anterior.
+    /// @pre Hay una palabra antes de la posición actual.
+    /// @return Referencia a este iterador ya desplazado.
+    const_iterator& operator--() {
+      --const_it;
+      return *this;
+    }
+
+    /// @brief Avanza al siguiente elemento.
+    /// @return Copia del iterador antes del avance.
+    const_iterator operator++(int) {
+      const_iterator anterior(*this);
+      ++(*this);
+      return anterior;
+    }
+
+    /// @brief Retrocede al elemento anterior.
+    /// @pre Hay una palabra antes de la posición actual.
+    /// @return Copia del iterador antes del retroceso.
+    const_iterator operator--(int) {
+      const_iterator anterior(*this);
+      --(*this);
+      return anterior;
+    }
+
+    /// @brief Comprueba si las posiciones son distintas.
+    /// @param otro Iterador con el que se compara.
+    /// @return true si las posiciones son distintas.
+    bool operator!=(const const_iterator& otro) const { return const_it != otro.const_it; }
+
+    /// @brief Comprueba si las posiciones coinciden.
+    /// @param otro Iterador con el que se compara.
+    /// @return true si las posiciones coinciden.
+    bool operator==(const const_iterator& otro) const { return const_it == otro.const_it; }
   };
 
-  iterator begin(){iterator i = words.begin();return i;}
-  iterator end(){iterator i = words.end();return i;}
-  const_iterator begin()const{const_iterator i = words.begin();return i;}
-  const_iterator end()const{const_iterator i = words.end();return i;}
+  /// @brief Obtiene el iterador a la primera palabra.
+  /// @return Iterador inicial, o @c end() si el diccionario está vacío.
+  iterator begin() { return iterator(words.begin()); }
+
+  /// @brief Obtiene la posición posterior a la última palabra.
+  /// @return Iterador de fin del diccionario.
+  iterator end() { return iterator(words.end()); }
+
+  /// @brief Obtiene el iterador constante a la primera palabra.
+  /// @return Iterador constante inicial, o @c end() si el diccionario está vacío.
+  const_iterator begin() const { return const_iterator(words.begin()); }
+
+  /// @brief Obtiene la posición constante posterior a la última palabra.
+  /// @return Iterador constante de fin del diccionario.
+  const_iterator end() const { return const_iterator(words.end()); }
 
 };
 

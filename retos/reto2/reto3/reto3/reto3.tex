@@ -1,0 +1,131 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{tabularx}
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\title{Reto 3. Serialización compacta de árboles binarios}
+\author{Renato Ramirez Vida}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Formato}
+
+El fichero contiene un árbol binario. Las etiquetas se escriben en preorden
+(raíz, izquierda y derecha). Los controles indican dónde faltan hijos o
+describen directamente una parte de la estructura.
+
+\noindent\begin{tabularx}{\textwidth}{@{}lX@{}}
+\textbf{Control} & \textbf{Significado} \\
+\hline
+\texttt{x} & Un hueco vacío. El lector también acepta \texttt{\#} del ejercicio 15. \\
+\texttt{y}, \texttt{z} & Dos o tres huecos vacíos consecutivos, respectivamente. \\
+\texttt{X(k)} & Una racha de \(k\) huecos vacíos consecutivos. \\
+\texttt{c} & Tres etiquetas en preorden que forman un padre con dos hijos hoja. \\
+\texttt{P(h)} & Las \(2^{h+1}-1\) etiquetas en preorden de un subárbol perfecto de altura \(h\). \\
+\texttt{d} & Dos etiquetas, la raíz y su único hijo, que es una hoja derecha. \\
+\texttt{R(k)} & \(k\) etiquetas enlazadas por la derecha, con hijo izquierdo vacío.
+La lectura sigue en el hijo derecho del último nodo de la cadena. \\
+Fin de fichero & Todos los huecos que queden pendientes están vacíos. \\
+\end{tabularx}
+
+\medskip
+
+Los campos se separan por espacios en blanco. Las comillas distinguen
+etiquetas como \verb|"x"| y conservan etiquetas con espacios, como
+\verb|"dos palabras"|. Las etiquetas repetidas se guardan tal cual.
+
+\section{Escritura y lectura}
+
+\paragraph{Escritura.}
+Se calculan en postorden las alturas de los subárboles perfectos. Durante la
+escritura en preorden se usa \texttt{c} o \texttt{P(h)} para estos subárboles.
+También se detectan una hoja derecha aislada (\texttt{d}) y las cadenas de
+al menos dos nodos con solo hijo derecho (\texttt{R(k)}). Cada bloque emite
+sus etiquetas y permite seguir el recorrido en la posición que corresponda.
+Los huecos ordinarios se acumulan y se escribe su racha justo antes de la
+siguiente etiqueta o bloque. La última racha se deduce del fin de fichero.
+
+\paragraph{Lectura.}
+Una pila empieza con el hueco de la raíz. Una etiqueta ocupa el hueco de
+la cima y añade dos huecos, primero el derecho y luego el izquierdo. Las
+rachas retiran de la pila tantos huecos como indiquen. Los macropatrones
+ocupan el siguiente hueco y leen las etiquetas que exige su forma.
+\texttt{R(k)} deja pendiente el hijo derecho final. Al llegar al fin de
+fichero, los huecos pendientes se dejan vacíos.
+
+\paragraph{Unicidad.}
+Después de cada paso, la pila contiene los huecos que faltan en el orden
+en que se visitarán en preorden. Cada campo determina una sola acción
+en la cima. Un macropatrón fija la forma de su bloque y el orden de sus
+etiquetas. El fin de fichero fija como nulos los huecos restantes. Por
+tanto, el mismo fichero válido siempre reconstruye las mismas etiquetas
+en las mismas posiciones, incluso cuando hay etiquetas repetidas.
+
+\paragraph{Coste.}
+La escritura realiza un recorrido previo de alturas y un recorrido de
+emisión. La lectura coloca cada etiqueta una sola vez y utiliza la pila
+para resolver los huecos. El coste en nodos es lineal para la lectura y
+lineal en promedio para la escritura, que consulta las alturas en una
+tabla hash. También se procesa el texto de las etiquetas y de los
+parámetros de los controles.
+
+\section{Ejemplos y reducción}
+
+El preorden clásico escribe \(n+1\) nulos para un árbol con \(n\) nodos.
+Los macropatrones agrupan varios nulos y, al final, se omite la racha restante o
+un macropatrón representa sus huecos. Para un árbol no vacío se escriben
+como máximo \(n-1\) campos de control. El parámetro decimal de
+\texttt{X(k)}, \texttt{P(h)} o \texttt{R(k)} forma parte de su campo y
+contribuye al tamaño en bytes.
+
+\medskip
+
+\noindent\begin{tabularx}{\textwidth}{@{}X X r@{}}
+\textbf{Preorden clásico} & \textbf{Fichero compacto} & \textbf{Controles} \\
+\hline
+\texttt{A B x x C D x x E x x} & \texttt{A B y c C D E} & \(6\to 2\) \\
+\texttt{A B C D x x x x E x x} & \texttt{A B C D X(4) E} & \(6\to 1\) \\
+\texttt{A B C x x x D x x} & \texttt{A B C z D} & \(5\to 1\) \\
+\texttt{1 2 4 x x 5 x x 3 6 x x 7 x x} & \texttt{P(2) 1 2 4 5 3 6 7} & \(8\to 1\) \\
+\texttt{A x B x C x D x x} & \texttt{R(3) A B C D} & \(5\to 1\) \\
+\texttt{A x B x x} & \texttt{d A B} & \(3\to 1\) \\
+\texttt{A B C x x x x} & \texttt{A B C} & \(4\to 0\) \\
+\texttt{x} & Fichero vacío & \(1\to 0\) \\
+\end{tabularx}
+
+\medskip
+
+La primera fila muestra el árbol del ejercicio 15. La raíz es \texttt{A},
+con \texttt{B} a su izquierda y \texttt{C} a su derecha. Los hijos de
+\texttt{C} son \texttt{D} y \texttt{E}, en ese orden. Con un salto de
+línea final, el fichero pasa de 22 a 14 bytes.
+
+\section{Compilación y prueba}
+
+Desde la carpeta con el \texttt{makefile}, ejecuta los siguientes comandos.
+
+\begin{verbatim}
+make
+./usoarbolbinario comprimir ejemplos/ejercicio15.txt compacto.txt
+./usoarbolbinario expandir compacto.txt restaurado.txt
+diff -u ejemplos/ejercicio15.txt restaurado.txt
+\end{verbatim}
+
+El programa usa las operaciones de \texttt{bintree} para reconstruir el
+árbol. Una racha que exceda los huecos, un macropatrón incompleto o un
+campo que quede después de cerrar el árbol produce un error de lectura.
+La omisión final hace que un corte entre etiquetas pueda coincidir con
+la representación válida de otro árbol.
+
+\paragraph{Uso de IA.}
+Se utilizó Codex para trasladar los patrones de los apuntes a C++, preparar
+la documentación y comprobar la reconstrucción de los árboles.
+
+\end{document}

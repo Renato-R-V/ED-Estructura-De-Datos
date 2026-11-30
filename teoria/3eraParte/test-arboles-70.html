@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Árboles binarios · Test de 70 preguntas</title>
+<style>
+  :root {
+    color-scheme: light;
+    --tinta: #182c31;
+    --suave: #475b61;
+    --verde: #075c55;
+    --verde-claro: #eaf6f1;
+    --papel: #f4f6f3;
+    --blanco: #fff;
+    --linea: #c9d7d5;
+    --error: #8f2c3a;
+    --error-fondo: #fff3f4;
+    font: 1rem/1.53 system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; color: var(--tinta); background: var(--papel); }
+  a { color: var(--verde); text-underline-offset: .18em; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  h1, h2, h3 { font-family: Georgia, serif; line-height: 1.12; margin: 0 0 .55em; }
+  h2 { font-size: clamp(1.6rem, 3.1vw, 2.25rem); }
+  h3 { font-size: 1.25rem; }
+  p { margin: 0 0 .85em; }
+  .ancho { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+  .cabecera { background: #143438; color: #fff; padding: 2.45rem 0 1.25rem; border-bottom: .34rem solid #197168; }
+  .cabecera h1 { font-size: clamp(2.4rem, 7vw, 4.5rem); margin-bottom: .14em; letter-spacing: -.045em; }
+  .cabecera p { color: #d3ebe4; }
+  .cabecera nav { display: flex; flex-wrap: wrap; gap: .35rem 1.05rem; margin-top: 1.05rem; }
+  .cabecera a { color: #f2fbf8; font-size: .9rem; font-weight: 650; }
+  .cabecera a:focus-visible { outline-color: #f2fbf8; }
+  .salto { position: absolute; top: 0; left: 1rem; background: #fff; padding: .5rem; transform: translateY(-120%); }
+  .salto:focus { transform: none; z-index: 5; }
+  :focus-visible { outline: 3px solid #13787a; outline-offset: 3px; }
+  main { padding: 1.35rem 0 2rem; }
+  .hoja { margin: 0 0 1.3rem; padding: clamp(1rem, 3.2vw, 2rem); background: var(--blanco); border: 1px solid var(--linea); border-radius: .8rem; }
+  .introduccion { color: var(--suave); max-width: 78ch; }
+  .tabla-contenedor { overflow-x: auto; margin: .5rem 0 1.15rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .91rem; line-height: 1.38; }
+  caption { text-align: left; font-weight: 750; padding-bottom: .55rem; }
+  th, td { text-align: left; vertical-align: top; padding: .62rem .65rem; border: 1px solid var(--linea); }
+  thead th { background: #e0efeb; color: #184a45; }
+  tbody th { font-weight: 700; }
+  tbody tr:nth-child(even) > * { background: #f6f9f8; }
+  .tabla-costes { min-width: 38rem; }
+  .tabla-reconstruccion { min-width: 40rem; }
+  .cota { white-space: nowrap; font-weight: 700; }
+  .estrella { color: #93521c; font-weight: 800; }
+  .pistas { margin: .45rem 0 0; padding: 0 0 0 1.1rem; font-size: .9rem; color: var(--suave); }
+  .pistas li { margin: .3em 0; }
+  .si { font-weight: 700; color: #075c55; }
+  .no { color: #583941; }
+  .nota-formulas { font-size: .9rem; border-left: .25rem solid #197168; padding: .42rem .7rem; background: #f0f7f4; }
+  #test { scroll-margin-top: 1rem; }
+  .tema { scroll-margin-top: 6rem; margin: 1.25rem 0; }
+  .tema + .tema { padding-top: 1.3rem; border-top: 2px solid var(--linea); }
+  .tema h3 { font-size: 1.55rem; }
+  .tema .rango { color: var(--suave); font-size: .85rem; margin-bottom: .75rem; }
+  .acciones {
+    position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .45rem .7rem;
+    flex-wrap: wrap; background: #f8fcfa; border: 1px solid var(--linea); border-radius: .55rem;
+    padding: .58rem .64rem; margin: 0 0 1rem;
+  }
+  .acciones button { border-radius: .4rem; border: 1px solid var(--linea); padding: .35rem .62rem; background: white; color: var(--tinta); font-weight: 660; }
+  .acciones .principal { color: white; background: var(--verde); border-color: var(--verde); }
+  .acciones button:hover { box-shadow: 0 0 0 2px #c0e0d8; }
+  .acciones label { display: inline-flex; align-items: center; gap: .3rem; font-size: .84rem; }
+  #resultado { font-size: .88rem; font-weight: 650; margin: 0 0 0 auto; min-width: 10rem; }
+  fieldset.pregunta { min-inline-size: 0; border: 0; border-bottom: 1px solid var(--linea); padding: .15rem 0 .9rem; margin: .75rem 0; scroll-margin-top: 5rem; }
+  .pregunta legend { font-weight: 710; padding: 0; max-width: 100%; }
+  .numero { color: var(--verde); font-variant-numeric: tabular-nums; margin-right: .35em; }
+  .opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; padding-top: .4rem; }
+  .opcion {
+    position: relative; display: grid; grid-template-columns: auto auto 1fr; align-items: start;
+    gap: .42rem; border: 1px solid transparent; border-radius: .4rem; padding: .32rem .45rem;
+    line-height: 1.42; cursor: pointer;
+  }
+  .opcion:hover { background: #f4f9f7; }
+  .opcion input { margin: .27em 0 0; accent-color: var(--verde); }
+  .letra { font-weight: 800; color: var(--suave); }
+  .opcion:has(:checked) { background: #edf5f5; border-color: #a2c9c9; }
+  .opcion.es-correcta { color: #094d42; background: var(--verde-claro); border-color: #8fbcad; }
+  .opcion.es-incorrecta { color: var(--error); background: var(--error-fondo); border-color: #deb3ba; }
+  .marca:empty { display: none; }
+  .marca:not(:empty) { grid-column: 3; font-weight: 700; font-size: .78rem; }
+  .feedback { margin: .5rem 0 0; padding: .38rem .65rem; font-size: .9rem; color: #214841; border-left: 3px solid #197168; background: #f0f7f4; }
+  .soluciones details { border-top: 1px solid var(--linea); padding: .55rem 0; }
+  .soluciones summary { font-weight: 720; color: var(--verde); cursor: pointer; }
+  .lista-soluciones { list-style: none; padding-left: 0; }
+  .lista-soluciones li { margin: .75em 0; }
+  .lista-soluciones p { margin: .2rem 0 0; font-size: .92em; color: var(--suave); }
+  footer { padding: .6rem 0 2rem; color: var(--suave); font-size: .9rem; }
+  footer p { margin-bottom: .45em; }
+  @media (max-width: 44rem) {
+    .opciones { grid-template-columns: 1fr; }
+    .cabecera { padding-top: 1.7rem; }
+    .acciones { position: static; }
+    #resultado { margin: 0; }
+    .tema, fieldset.pregunta { scroll-margin-top: 1rem; }
+  }
+  @page { size: A4; margin: 13mm; }
+  @media print {
+    :root { font: 10pt/1.34 system-ui, sans-serif; }
+    body, .hoja, .cabecera { color: #141c1d; background: white; }
+    .ancho { width: auto; margin: 0; }
+    main { padding: 0; }
+    .cabecera { padding: 0; border: 0; margin-bottom: 4mm; }
+    .cabecera h1 { font-size: 26pt; color: #143438; }
+    .cabecera p { color: #394f54; margin-bottom: 0; }
+    .cabecera nav, .salto, .acciones, .feedback, .marca, .opcion input { display: none !important; }
+    .hoja { padding: 0; margin: 0; border: 0; border-radius: 0; }
+    #reconstruccion, #test, #soluciones { break-before: page; }
+    h2 { font-size: 18pt; }
+    h3 { font-size: 13pt; }
+    h2, h3, caption, legend, .tema .rango { break-after: avoid; }
+    .tabla-contenedor { overflow: visible; margin: 2mm 0 3mm; }
+    .tabla-costes, .tabla-reconstruccion { min-width: 0; }
+    table { font-size: 8.8pt; line-height: 1.24; }
+    thead { display: table-header-group; }
+    th, td { padding: 1.5mm 2mm; }
+    tr, .pregunta, .lista-soluciones li { break-inside: avoid; }
+    .pistas, .nota-formulas { font-size: 8.7pt; }
+    .pistas li { margin: 1mm 0; }
+    .opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3mm; }
+    .opcion, .opcion:has(:checked), .opcion.es-correcta, .opcion.es-incorrecta {
+      grid-template-columns: auto 1fr; border: 0; background: white; color: #141c1d; padding: .15rem 0;
+    }
+    fieldset.pregunta { margin: 2mm 0; padding: .12rem 0 .44rem; }
+    .tema { margin: 4mm 0 0; }
+    .tema + .tema { padding-top: 3mm; }
+    .tema h3 { font-size: 15pt; }
+    .soluciones, footer { display: none; }
+    body:not(.imprimir-soluciones) .aviso-soluciones { display: none; }
+    body.imprimir-soluciones .soluciones { display: block; }
+    .lista-soluciones { columns: 2; column-gap: 8mm; }
+    .lista-soluciones li { margin: .45em 0; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<a class="salto" href="#costes">Ir al contenido</a>
+<header class="cabecera">
+  <div class="ancho">
+    <h1>Árboles binarios</h1>
+    <p>Guía de consulta y test de 70 preguntas de Estructuras de Datos</p>
+    <nav aria-label="Contenido">
+      <a href="#costes">Costes</a>
+      <a href="#reconstruccion">Reconstrucción</a>
+      <a href="#introduccion">Introducción</a>
+      <a href="#apo">APO</a>
+      <a href="#abb">ABB</a>
+      <a href="#avl">AVL</a>
+      <a href="#soluciones">Soluciones</a>
+    </nav>
+  </div>
+</header>
+<main class="ancho">
+  <section class="hoja" id="costes">
+    <h2>Coste de las operaciones</h2>
+    <p class="introduccion"><var>n</var> es el número de claves y <var>h</var> la altura en aristas. La raíz tiene profundidad 0, la hoja altura 0 y el árbol vacío altura −1. <abbr title="Árbol parcialmente ordenado">APO</abbr>-min guarda el mínimo en la raíz. <span class="estrella">*</span> indica una casuística que merece revisar.</p>
+    <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Coste de una operación">
+      <table class="tabla-costes">
+        <caption>Una operación con <var>n</var> claves</caption>
+        <thead><tr><th scope="col">Operación</th><th scope="col">APO-min en vector</th><th scope="col">ABB ordinario enlazado</th><th scope="col">AVL con metadatos locales<span class="estrella">*</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Consultar el mínimo</th><td><span class="cota">Θ(1)</span> en la raíz<span class="estrella">*</span>.</td><td><span class="cota">O(h + 1)</span>; <span class="cota">Θ(1)</span> si la raíz carece de izquierda.</td><td><span class="cota">Θ(log n)</span> siguiendo la rama izquierda.</td></tr>
+          <tr><th scope="row">Buscar una clave cualquiera</th><td><span class="cota">Θ(n)</span> en el peor caso; <span class="cota">Θ(1)</span> si coincide con la raíz.</td><td><span class="cota">O(h + 1)</span>; peor global <span class="cota">Θ(n)</span>.</td><td>Peor <span class="cota">Θ(log n)</span>; mejor <span class="cota">Θ(1)</span>.</td></tr>
+          <tr><th scope="row">Insertar una clave nueva</th><td>Mejor <span class="cota">Θ(1)</span>; peor <span class="cota">Θ(log n)</span> con capacidad disponible<span class="estrella">*</span>.</td><td><span class="cota">O(h + 1)</span>; peor global <span class="cota">Θ(n)</span>.</td><td><span class="cota">Θ(log n)</span> desde la raíz con claves distintas<span class="estrella">*</span>.</td></tr>
+          <tr><th scope="row">Borrar el mínimo</th><td>Peor <span class="cota">Θ(log n)</span>; puede parar tras un número constante de pasos.</td><td><span class="cota">O(h + 1)</span> hasta el extremo y reenlace.</td><td>Peor <span class="cota">Θ(log n)</span> entre localizar y reajustar.</td></tr>
+          <tr><th scope="row">Borrar por clave, incluida la búsqueda</th><td>Peor <span class="cota">Θ(n)</span>. Si se conoce el índice, <span class="cota">O(log n)</span><span class="estrella">*</span>.</td><td><span class="cota">O(h + 1)</span>; peor global <span class="cota">Θ(n)</span>.</td><td>Peor <span class="cota">Θ(log n)</span> con alturas o factores guardados<span class="estrella">*</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Coste de construir por inserciones">
+      <table class="tabla-costes">
+        <caption>Total al insertar <var>n</var> claves distintas desde un árbol vacío</caption>
+        <thead><tr><th scope="col">Orden de llegada</th><th scope="col">APO-min</th><th scope="col">ABB</th><th scope="col">AVL</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Creciente</th><td><span class="cota">Θ(n)</span> sin ascensos.</td><td><span class="cota">Θ(n²)</span>, cadena derecha.</td><td><span class="cota">Θ(n log n)</span>.</td></tr>
+          <tr><th scope="row">Decreciente</th><td><span class="cota">Θ(n log n)</span>, cada clave escala hasta la raíz<span class="estrella">*</span>.</td><td><span class="cota">Θ(n²)</span>, cadena izquierda.</td><td><span class="cota">Θ(n log n)</span>.</td></tr>
+          <tr><th scope="row">Permutación uniforme<span class="estrella">*</span></th><td><span class="cota">Θ(n)</span> en esperanza.</td><td><span class="cota">Θ(n log n)</span> en esperanza.</td><td><span class="cota">Θ(n log n)</span> garantizado.</td></tr>
+          <tr><th scope="row">Peor entrada</th><td><span class="cota">Θ(n log n)</span>.</td><td><span class="cota">Θ(n²)</span>.</td><td><span class="cota">Θ(n log n)</span>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="pistas">
+      <li><strong class="estrella">*</strong> En APO-max se intercambian creciente y decreciente. Buscar el extremo contrario en un APO puede exigir examinar todas sus hojas. Si se rellena un hueco de índice conocido con el último elemento, este puede necesitar subir o bajar.</li>
+      <li><strong class="estrella">*</strong> Un vector dinámico puede copiar <var>n</var> claves en una realocación. El crecimiento geométrico cuesta <span class="cota">O(1)</span> amortizado por posición añadida, con independencia del burbujeo.</li>
+      <li><strong class="estrella">*</strong> La esperanza presupone una permutación uniforme de claves distintas. Floyd construye un APO desde un vector cualquiera en <span class="cota">Θ(n)</span> garantizado. Con un vector ya ordenado, enlazar medianas directamente construye un ABB equilibrado o AVL en <span class="cota">Θ(n)</span>. <a href="https://webdocs.cs.ualberta.ca/~hayward/papers/heap.pdf">Análisis del coste esperado en APO</a>.</li>
+      <li><strong class="estrella">*</strong> En AVL, calcular de nuevo ambas alturas por recorrido cuesta <span class="cota">Θ(n)</span> al revisar la raíz. Con <abbr title="Factor de equilibrio">FE</abbr> = h(izq) − h(der), un hijo pesado con FE = 0 tras un borrado admite un giro simple.</li>
+    </ul>
+  </section>
+  <section class="hoja" id="reconstruccion">
+    <h2>¿Cuándo se reconstruye un árbol de forma única?</h2>
+    <p class="introduccion">Pre significa preorden, In significa inorden, Pos significa postorden y Niv significa por niveles de izquierda a derecha. La tabla presupone recorridos compatibles y claves distintas, salvo donde se indica.</p>
+    <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Reconstrucción según los recorridos">
+      <table class="tabla-reconstruccion">
+        <caption>Unicidad garantizada para cada tipo de árbol</caption>
+        <thead><tr><th scope="col">Dato disponible</th><th scope="col">Binario general</th><th scope="col">Homogéneo<br>(0 o 2 hijos)</th><th scope="col">Completo<br>(incluye APO)</th><th scope="col">ABB o AVL</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Solo In</th><td class="no">No</td><td class="no">No</td><td class="si">Sí<span class="estrella">*</span></td><td class="no">No<span class="estrella">*</span></td></tr>
+          <tr><th scope="row">Solo Pre</th><td class="no">No</td><td class="no">No</td><td class="si">Sí<span class="estrella">*</span></td><td class="si">Sí</td></tr>
+          <tr><th scope="row">Solo Pos</th><td class="no">No</td><td class="no">No</td><td class="si">Sí<span class="estrella">*</span></td><td class="si">Sí</td></tr>
+          <tr><th scope="row">Solo Niv</th><td class="no">No</td><td class="no">No</td><td class="si">Sí<span class="estrella">*</span></td><td class="si">Sí<span class="estrella">*</span></td></tr>
+          <tr><th scope="row">In + Pre o In + Pos</th><td class="si">Sí<span class="estrella">*</span></td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+          <tr><th scope="row">In + Niv</th><td class="si">Sí<span class="estrella">*</span></td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+          <tr><th scope="row">Pre + Pos</th><td class="no">No<span class="estrella">*</span></td><td class="si">Sí<span class="estrella">*</span></td><td class="si">Sí</td><td class="si">Sí</td></tr>
+          <tr><th scope="row">Pre + Niv o Pos + Niv</th><td class="no">No<span class="estrella">*</span></td><td class="si">Sí<span class="estrella">*</span></td><td class="si">Sí</td><td class="si">Sí</td></tr>
+          <tr><th scope="row">Pre + Pos + Niv</th><td class="no">No<span class="estrella">*</span></td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+          <tr><th scope="row">Pre, Pos o Niv con un ∅ por hijo vacío</th><td class="si">Sí<span class="estrella">*</span></td><td class="si">Sí</td><td class="si">Sí</td><td class="si">Sí</td></tr>
+          <tr><th scope="row">In con un ∅ por hijo vacío</th><td class="no">No<span class="estrella">*</span></td><td class="no">No</td><td class="si">Sí</td><td class="no">No</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="pistas">
+      <li><strong class="estrella">*</strong> En un completo, <var>n</var> fija la forma. Cualquier recorrido basta, incluso con etiquetas repetidas. Si se pide un APO, comprueba además el orden entre padres e hijos.</li>
+      <li><strong class="estrella">*</strong> El inorden de un ABB solo da las claves ordenadas. Con Pre o Pos, las desigualdades separan izquierda y derecha. En Niv, inserta las claves como ABB ordinario para reconstruir la forma. Cada ancestro aparece antes de sus descendientes. Si se pide un AVL, comprueba su equilibrio.</li>
+      <li><strong class="estrella">*</strong> Con In y otro recorrido, identifica la raíz y divide por ella el In. En Niv, filtra las dos partes sin cambiar su orden relativo. Con duplicados puede haber ambigüedad. Incluso con claves distintas, los recorridos dados podrían ser incompatibles.</li>
+      <li><strong class="estrella">*</strong> En un binario general, un hijo único puede cambiar de lado sin alterar Pre, Pos ni Niv. En un homogéneo, Pre + Pos separa bloques por la primera raíz hija. Con Niv y Pre o Pos, Niv identifica a ambos hijos de la raíz y el recorrido en profundidad separa los bloques.</li>
+      <li><strong class="estrella">*</strong> Los centinelas deben distinguirse de las etiquetas. En In, los centinelas solo producen la alternancia ∅, clave, ∅, clave, …, ∅. En una expresión prefija o postfija con aridad fija por símbolo (operandos de aridad 0 y operadores binarios de aridad 2), la aridad ya fija las ramas.</li>
+    </ul>
+    <p class="nota-formulas"><strong>Notación del test.</strong> <code>r(I,D)</code> significa raíz <code>r</code>, subárbol izquierdo <code>I</code> y derecho <code>D</code>. Una etiqueta sola representa una hoja. En un vector base cero, los hijos de <var>i</var> están en 2<var>i</var> + 1 y 2<var>i</var> + 2 si existen, y su padre está en ⌊(<var>i</var> − 1)/2⌋ para <var>i</var> &gt; 0.</p>
+  </section>
+  <section class="hoja" id="test">
+    <h2>Test de 70 preguntas</h2>
+    <p>Marca una opción por pregunta. <span class="aviso-soluciones">Las soluciones explicadas están al final.</span></p>
+    <div class="acciones" id="acciones" hidden aria-label="Controles del test">
+      <button type="button" class="principal" id="corregir">Corregir</button>
+      <button type="button" id="reiniciar">Reiniciar</button>
+      <button type="button" id="imprimir">Imprimir</button>
+      <label><input type="checkbox" id="incluir-soluciones"> Incluir soluciones al imprimir</label>
+      <output id="resultado" role="status" aria-live="polite">0 de 70 respondidas</output>
+    </div>
+    <form id="preguntas" autocomplete="off">
+      <section class="tema" id="introduccion" aria-labelledby="titulo-introduccion">
+        <h3 id="titulo-introduccion">Introducción, recorridos y representación</h3>
+        <p class="rango">Preguntas 1–17</p>
+        <fieldset class="pregunta" id="p-01" data-correcta="0">
+          <legend><span class="numero">1.</span> En R(A(C,∅), B(D,E)), ¿cuál es la terna (profundidad de C, altura de A, distancia entre C y D) medida en aristas?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p01" value="0"><span class="letra">A.</span><span>(2, 1, 4)</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p01" value="1"><span class="letra">B.</span><span>(2, 2, 5)</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p01" value="2"><span class="letra">C.</span><span>(1, 1, 4)</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p01" value="3"><span class="letra">D.</span><span>(2, 1, 3)</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-02" data-correcta="2">
+          <legend><span class="numero">2.</span> En un árbol n-ario ordenado, R tiene los hijos A, B y C, en ese orden. B tiene los hijos D y E. Según la convención del tema, que visita la raíz tras el primer subárbol, ¿cuál es el inorden?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p02" value="0"><span class="letra">A.</span><span>A D B E R C</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p02" value="1"><span class="letra">B.</span><span>R A B D E C</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p02" value="2"><span class="letra">C.</span><span>A R D B E C</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p02" value="3"><span class="letra">D.</span><span>A D E B C R</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-03" data-correcta="0">
+          <legend><span class="numero">3.</span> ¿Cuáles son, respectivamente, la menor y la mayor altura de un árbol binario con exactamente 10 nodos?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p03" value="0"><span class="letra">A.</span><span>3 y 9</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p03" value="1"><span class="letra">B.</span><span>4 y 9</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p03" value="2"><span class="letra">C.</span><span>3 y 10</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p03" value="3"><span class="letra">D.</span><span>4 y 10</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-04" data-correcta="3">
+          <legend><span class="numero">4.</span> ¿Cuál de estos tamaños es posible para un árbol binario homogéneo (cada nodo tiene 0 o 2 hijos) de altura 4?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p04" value="0"><span class="letra">A.</span><span>7 nodos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p04" value="1"><span class="letra">B.</span><span>10 nodos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p04" value="2"><span class="letra">C.</span><span>33 nodos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p04" value="3"><span class="letra">D.</span><span>9 nodos.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-05" data-correcta="0">
+          <legend><span class="numero">5.</span> En un árbol binario de 15 nodos hay exactamente 4 nodos con un solo hijo. ¿Cuántas hojas tiene?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p05" value="0"><span class="letra">A.</span><span>6</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p05" value="1"><span class="letra">B.</span><span>5</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p05" value="2"><span class="letra">C.</span><span>7</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p05" value="3"><span class="letra">D.</span><span>8</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-06" data-correcta="1">
+          <legend><span class="numero">6.</span> Se dan Pre = M C A E D R P e In = A C D E M P R. ¿Cuál es el postorden del árbol?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p06" value="0"><span class="letra">A.</span><span>A E D C P R M</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p06" value="1"><span class="letra">B.</span><span>A D E C P R M</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p06" value="2"><span class="letra">C.</span><span>D E A C R P M</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p06" value="3"><span class="letra">D.</span><span>A D E C R P M</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-07" data-correcta="1">
+          <legend><span class="numero">7.</span> Con In = B D E A F C y Pos = E D B F C A, ¿qué relación describe correctamente a E?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p07" value="0"><span class="letra">A.</span><span>Es el hijo izquierdo de D.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p07" value="1"><span class="letra">B.</span><span>Es el hijo derecho de D.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p07" value="2"><span class="letra">C.</span><span>Es el hijo derecho de B.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p07" value="3"><span class="letra">D.</span><span>Es el hijo izquierdo de C.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-08" data-correcta="2">
+          <legend><span class="numero">8.</span> Un enunciado da Pre = R C A B D e In = A D R B C para un árbol binario con claves distintas. ¿Cuántos árboles los satisfacen?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p08" value="0"><span class="letra">A.</span><span>Exactamente uno.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p08" value="1"><span class="letra">B.</span><span>Exactamente dos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p08" value="2"><span class="letra">C.</span><span>Ninguno.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p08" value="3"><span class="letra">D.</span><span>Exactamente cuatro.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-09" data-correcta="0">
+          <legend><span class="numero">9.</span> Si Pre = A B C y Pos = C B A, ¿cuántos árboles binarios con izquierda y derecha diferenciadas son compatibles?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p09" value="0"><span class="letra">A.</span><span>4</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p09" value="1"><span class="letra">B.</span><span>1</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p09" value="2"><span class="letra">C.</span><span>2</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p09" value="3"><span class="letra">D.</span><span>8</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-10" data-correcta="1">
+          <legend><span class="numero">10.</span> Dado In = A B C D E F y el recorrido por niveles C A E B D F, ¿qué preorden corresponde a ese árbol?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p10" value="0"><span class="letra">A.</span><span>C A E B D F</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p10" value="1"><span class="letra">B.</span><span>C A B E D F</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p10" value="2"><span class="letra">C.</span><span>C B A E D F</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p10" value="3"><span class="letra">D.</span><span>C A B D E F</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-11" data-correcta="3">
+          <legend><span class="numero">11.</span> Si x indica cada hijo vacío, el preorden serializado es R A x B x x C x x. ¿Dónde está B?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p11" value="0"><span class="letra">A.</span><span>Como hijo izquierdo de A.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p11" value="1"><span class="letra">B.</span><span>Como hijo derecho de R.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p11" value="2"><span class="letra">C.</span><span>Como hijo izquierdo de C.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p11" value="3"><span class="letra">D.</span><span>Como hijo derecho de A.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-12" data-correcta="1">
+          <legend><span class="numero">12.</span> Se escriben todos los hijos vacíos como x en un recorrido inorden de un árbol binario. ¿Qué información queda determinada?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p12" value="0"><span class="letra">A.</span><span>La forma exacta, aunque todas las claves sean iguales.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p12" value="1"><span class="letra">B.</span><span>La secuencia de claves en inorden, pero la forma puede seguir siendo ambigua.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p12" value="2"><span class="letra">C.</span><span>La raíz, porque siempre ocupa el centro de la secuencia.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p12" value="3"><span class="letra">D.</span><span>La orientación de todos los hijos únicos, pero no la de los nodos con dos hijos.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-13" data-correcta="3">
+          <legend><span class="numero">13.</span> En un árbol binario, U aparece antes que V en preorden y después que V en postorden. Las claves son distintas. ¿Qué se deduce?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p13" value="0"><span class="letra">A.</span><span>V es ancestro de U.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p13" value="1"><span class="letra">B.</span><span>U y V son hermanos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p13" value="2"><span class="letra">C.</span><span>U está en un subárbol situado a la izquierda del que contiene V y ninguno es ancestro del otro.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p13" value="3"><span class="letra">D.</span><span>U es ancestro de V.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-14" data-correcta="3">
+          <legend><span class="numero">14.</span> Para R(A(C,∅),B), se extraen solo las hojas de cada recorrido. ¿Qué par de secuencias resulta para postorden y para niveles, respectivamente?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p14" value="0"><span class="letra">A.</span><span>C, B y C, B.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p14" value="1"><span class="letra">B.</span><span>B, C y C, B.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p14" value="2"><span class="letra">C.</span><span>B, C y B, C.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p14" value="3"><span class="letra">D.</span><span>C, B y B, C.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-15" data-correcta="0">
+          <legend><span class="numero">15.</span> ¿Cuál es el valor de la expresión postfija 10 3 2 + − 2 * si todos los operadores son binarios?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p15" value="0"><span class="letra">A.</span><span>10</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p15" value="1"><span class="letra">B.</span><span>−10</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p15" value="2"><span class="letra">C.</span><span>18</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p15" value="3"><span class="letra">D.</span><span>2</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-16" data-correcta="1">
+          <legend><span class="numero">16.</span> Se comparan A(B,∅) y A(∅,B), con las etiquetas indicadas. ¿Qué relación tienen si la igualdad distingue los lados y el isomorfismo permite intercambiar los hijos?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p16" value="0"><span class="letra">A.</span><span>Son iguales e isomorfos porque el preorden coincide.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p16" value="1"><span class="letra">B.</span><span>Son isomorfos, pero su igualdad estructural con lados fijos es falsa.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p16" value="2"><span class="letra">C.</span><span>Son iguales, pero no isomorfos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p16" value="3"><span class="letra">D.</span><span>No son ni iguales ni isomorfos porque cambia el lado de B.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-17" data-correcta="2">
+          <legend><span class="numero">17.</span> Una cadena de cinco nodos enlazados siempre por la derecha se guarda en un vector con raíz en 0 e hijo derecho de i en 2i + 2. ¿Qué longitud mínima necesita el vector, contando sus huecos?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p17" value="0"><span class="letra">A.</span><span>16</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p17" value="1"><span class="letra">B.</span><span>30</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p17" value="2"><span class="letra">C.</span><span>31</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p17" value="3"><span class="letra">D.</span><span>5</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+      </section>
+      <section class="tema" id="apo" aria-labelledby="titulo-apo">
+        <h3 id="titulo-apo">APO y montículos</h3>
+        <p class="rango">Preguntas 18–35</p>
+        <fieldset class="pregunta" id="p-18" data-correcta="2">
+          <legend><span class="numero">18.</span> Un APO tiene 14 nodos en un vector con índices desde 0. ¿Qué índices corresponden a las hojas y qué hijos tiene M[6]?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p18" value="0"><span class="letra">A.</span><span>Las hojas van de 6 a 13. M[6] carece de hijos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p18" value="1"><span class="letra">B.</span><span>Las hojas van de 7 a 13. M[6] tiene hijos en 12 y 13.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p18" value="2"><span class="letra">C.</span><span>Las hojas van de 7 a 13. M[6] solo tiene hijo izquierdo, en 13.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p18" value="3"><span class="letra">D.</span><span>Las hojas van de 8 a 13. M[6] tiene hijos en 13 y 14.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-19" data-correcta="1">
+          <legend><span class="numero">19.</span> ¿Cuál de estos vectores representa un APO-min cuando se interpreta como recorrido por niveles?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p19" value="0"><span class="letra">A.</span><span>[2, 4, 3, 8, 7, 6, 5, 7]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p19" value="1"><span class="letra">B.</span><span>[2, 4, 3, 8, 7, 6, 5, 9]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p19" value="2"><span class="letra">C.</span><span>[2, 7, 3, 8, 4, 6, 5, 9]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p19" value="3"><span class="letra">D.</span><span>[2, 5, 4, 8, 7, 3, 6, 9]</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-20" data-correcta="3">
+          <legend><span class="numero">20.</span> Insertas 2 en el APO-min [4, 8, 6, 12, 11, 9, 10], añadiéndolo al final y haciéndolo flotar. ¿Qué vector queda?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p20" value="0"><span class="letra">A.</span><span>[2, 8, 6, 4, 11, 9, 10, 12]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p20" value="1"><span class="letra">B.</span><span>[2, 4, 6, 12, 11, 9, 10, 8]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p20" value="2"><span class="letra">C.</span><span>[2, 6, 4, 12, 11, 9, 10, 8]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p20" value="3"><span class="letra">D.</span><span>[2, 4, 6, 8, 11, 9, 10, 12]</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-21" data-correcta="0">
+          <legend><span class="numero">21.</span> En el APO-min [1, 4, 3, 8, 9, 6, 10] borras el mínimo y hundes el último elemento desde la raíz. ¿Qué vector resulta?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p21" value="0"><span class="letra">A.</span><span>[3, 4, 6, 8, 9, 10]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p21" value="1"><span class="letra">B.</span><span>[3, 4, 10, 8, 9, 6]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p21" value="2"><span class="letra">C.</span><span>[4, 8, 3, 10, 9, 6]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p21" value="3"><span class="letra">D.</span><span>[3, 4, 6, 10, 9, 8]</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-22" data-correcta="2">
+          <legend><span class="numero">22.</span> Al extraer el mínimo de [1, 3, 3, 7, 8, 9], un APO-min, puedes elegir cualquiera de los dos hijos cuando empatan. ¿Qué resultados son posibles?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p22" value="0"><span class="letra">A.</span><span>Solo [3, 7, 3, 9, 8].</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p22" value="1"><span class="letra">B.</span><span>Solo [3, 3, 9, 7, 8].</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p22" value="2"><span class="letra">C.</span><span>Tanto [3, 7, 3, 9, 8] como [3, 3, 9, 7, 8].</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p22" value="3"><span class="letra">D.</span><span>Con cualquier desempate queda [3, 8, 3, 7, 9].</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-23" data-correcta="1">
+          <legend><span class="numero">23.</span> Construyes desde vacío un APO-min mediante n inserciones sucesivas de claves distintas, con capacidad reservada. ¿Cuál es el coste total ajustado para claves en orden estrictamente creciente y estrictamente decreciente, respectivamente?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p23" value="0"><span class="letra">A.</span><span>Θ(n log n) en los dos órdenes.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p23" value="1"><span class="letra">B.</span><span>Θ(n) en creciente y Θ(n log n) en decreciente.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p23" value="2"><span class="letra">C.</span><span>Θ(n log n) en creciente y Θ(n) en decreciente.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p23" value="3"><span class="letra">D.</span><span>Θ(n) en los dos órdenes.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-24" data-correcta="0">
+          <legend><span class="numero">24.</span> Un APO-min ocupa toda la capacidad de un vector dinámico con crecimiento por duplicación. Insertas una clave mayor que todas y la realocación copia los n elementos presentes. ¿Qué coste tiene esa llamada concreta si copiar una clave cuesta Θ(1)?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p24" value="0"><span class="letra">A.</span><span>Θ(n), por la copia durante la ampliación.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p24" value="1"><span class="letra">B.</span><span>Θ(1), porque la clave nueva no flota.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p24" value="2"><span class="letra">C.</span><span>Θ(log n), exactamente la altura del árbol.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p24" value="3"><span class="letra">D.</span><span>Θ(n log n), porque hay que volver a insertar cada elemento.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-25" data-correcta="3">
+          <legend><span class="numero">25.</span> Sin índices auxiliares, ¿cuáles son los costes ajustados en el peor caso en un APO-min con n claves de consultar el mínimo y buscar una clave arbitraria, respectivamente?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p25" value="0"><span class="letra">A.</span><span>Θ(log n) y Θ(log n).</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p25" value="1"><span class="letra">B.</span><span>Θ(1) y Θ(log n).</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p25" value="2"><span class="letra">C.</span><span>Θ(log n) y Θ(n).</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p25" value="3"><span class="letra">D.</span><span>Θ(1) y Θ(n).</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-26" data-correcta="2">
+          <legend><span class="numero">26.</span> Buscas 8 en el APO-min [2, 11, 4, 18, 12, 6, 9]. Tras comparar el 8 con los hijos de la raíz, 11 y 4, ¿qué subárbol completo puedes descartar por la propiedad del APO?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p26" value="0"><span class="letra">A.</span><span>El que tiene raíz 4, porque 4 es menor que 8.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p26" value="1"><span class="letra">B.</span><span>Ambos, porque ninguna de las raíces comparadas vale 8.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p26" value="2"><span class="letra">C.</span><span>El que tiene raíz 11, porque todos sus descendientes valen al menos 11.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p26" value="3"><span class="letra">D.</span><span>Ninguno, porque el orden parcial impide podar por el valor de un nodo.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-27" data-correcta="0">
+          <legend><span class="numero">27.</span> En un APO-min no vacío, ¿qué se puede afirmar sobre el valor máximo si distinguimos entre claves distintas y posibles empates?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p27" value="0"><span class="letra">A.</span><span>Con claves distintas, el máximo es una hoja. Con empates, el valor máximo también puede aparecer en un nodo interno.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p27" value="1"><span class="letra">B.</span><span>En ambos casos, todas las apariciones del valor máximo son hojas.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p27" value="2"><span class="letra">C.</span><span>Con claves distintas, el máximo ocupa la última posición del vector. Con empates, puede estar en cualquier hoja.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p27" value="3"><span class="letra">D.</span><span>En ambos casos, al menos una aparición del máximo es el hijo derecho de la raíz.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-28" data-correcta="1">
+          <legend><span class="numero">28.</span> ¿Cuántos APO-min diferentes pueden formarse con las claves {1, 2, 3, 4, 5, 6}, distinguiendo izquierda de derecha?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p28" value="0"><span class="letra">A.</span><span>10.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p28" value="1"><span class="letra">B.</span><span>20.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p28" value="2"><span class="letra">C.</span><span>30.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p28" value="3"><span class="letra">D.</span><span>120.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-29" data-correcta="3">
+          <legend><span class="numero">29.</span> En un APO-min con al menos tres claves distintas y vector M indexado desde 0, ¿cómo puedes obtener la segunda clave más pequeña sin modificar el árbol?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p29" value="0"><span class="letra">A.</span><span>Leyendo M[1], porque es el siguiente nodo en el recorrido por niveles.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p29" value="1"><span class="letra">B.</span><span>Leyendo M[2], porque entre los hijos el derecho conserva la segunda prioridad.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p29" value="2"><span class="letra">C.</span><span>Buscando la menor de todas las hojas.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p29" value="3"><span class="letra">D.</span><span>Comparando M[1] y M[2] y tomando la menor.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-30" data-correcta="1">
+          <legend><span class="numero">30.</span> Un APO-min de seis nodos tiene el postorden [8, 7, 3, 9, 5, 1]. ¿Qué recorrido por niveles le corresponde?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p30" value="0"><span class="letra">A.</span><span>[1, 3, 5, 7, 8, 9]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p30" value="1"><span class="letra">B.</span><span>[1, 3, 5, 8, 7, 9]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p30" value="2"><span class="letra">C.</span><span>[1, 5, 3, 8, 7, 9]</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p30" value="3"><span class="letra">D.</span><span>[1, 3, 5, 8, 9, 7]</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-31" data-correcta="3">
+          <legend><span class="numero">31.</span> Quieres ordenar un vector de menor a mayor mediante heapsort in situ, intercambiando la raíz con el último elemento del tramo activo en cada paso. ¿Qué elección es correcta?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p31" value="0"><span class="letra">A.</span><span>Usar un APO-min, porque el mínimo queda primero al salir de la raíz.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p31" value="1"><span class="letra">B.</span><span>Usar cualquier tipo de APO si el tramo activo conserva todos los elementos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p31" value="2"><span class="letra">C.</span><span>Usar un APO-min y hundir la raíz dentro del vector completo después de cada intercambio.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p31" value="3"><span class="letra">D.</span><span>Usar un APO-max y excluir del tramo activo la posición final tras cada intercambio.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-32" data-correcta="2">
+          <legend><span class="numero">32.</span> Para convertir un vector de n elementos en un APO-min, recorres sus nodos internos desde el último hasta la raíz y hundes cada uno. ¿Cuál es el coste total ajustado en el peor caso?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p32" value="0"><span class="letra">A.</span><span>Θ(log n), porque basta un hundimiento por nivel.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p32" value="1"><span class="letra">B.</span><span>Θ(n log n), porque todos los nodos internos pueden recorrer la altura entera.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p32" value="2"><span class="letra">C.</span><span>Θ(n), porque abundan los nodos internos cercanos a las hojas y sus hundimientos son cortos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p32" value="3"><span class="letra">D.</span><span>Θ(n²), porque los subárboles se solapan.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-33" data-correcta="0">
+          <legend><span class="numero">33.</span> En el APO-min [1, 7, 2, 9, 10, 3, 4], borras el 9 en el índice 3, que ya conocías. Rellenas el hueco con el último 4 y quitas esa última casilla. ¿Cómo reparas el APO?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p33" value="0"><span class="letra">A.</span><span>Haces flotar 4 sobre 7 y queda [1, 4, 2, 7, 10, 3].</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p33" value="1"><span class="letra">B.</span><span>Hundes 4 y dejas [1, 7, 2, 4, 10, 3].</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p33" value="2"><span class="letra">C.</span><span>Haces flotar 4 hasta la raíz y queda [4, 1, 2, 7, 10, 3].</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p33" value="3"><span class="letra">D.</span><span>Intercambias 4 con el hermano 10 y queda [1, 7, 2, 10, 4, 3].</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-34" data-correcta="1">
+          <legend><span class="numero">34.</span> Una cola de prioridad se implementa con un APO-min. Los valores de prioridad menores salen antes y, en empate, quieres conservar el orden de llegada. ¿Qué clave de ordenación consigue ambas cosas?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p34" value="0"><span class="letra">A.</span><span>Solo la prioridad, eligiendo siempre el hijo izquierdo si se produce un empate al hundir.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p34" value="1"><span class="letra">B.</span><span>El par (prioridad, número de llegada creciente), comparado lexicográficamente.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p34" value="2"><span class="letra">C.</span><span>El par (número de llegada, prioridad), comparado lexicográficamente.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p34" value="3"><span class="letra">D.</span><span>El par (prioridad, menos número de llegada), comparado lexicográficamente.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-35" data-correcta="2">
+          <legend><span class="numero">35.</span> Al borrar el mínimo de un APO-min de n ≥ 4 claves distintas, sustituyes la raíz por la última hoja. ¿Puede detenerse el hundimiento antes del primer intercambio?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p35" value="0"><span class="letra">A.</span><span>Sí, siempre que la última hoja sea menor que el hijo que no pertenece a su rama.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p35" value="1"><span class="letra">B.</span><span>Sí, porque basta con que uno de los hijos resulte mayor que la nueva raíz.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p35" value="2"><span class="letra">C.</span><span>No, porque el hijo de la raíz del que descendía la última hoja permanece y tiene una clave menor que ella.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p35" value="3"><span class="letra">D.</span><span>No, porque el hundimiento siempre llega al nivel de las hojas.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+      </section>
+      <section class="tema" id="abb" aria-labelledby="titulo-abb">
+        <h3 id="titulo-abb">Árboles binarios de búsqueda</h3>
+        <p class="rango">Preguntas 36–52</p>
+        <fieldset class="pregunta" id="p-36" data-correcta="3">
+          <legend><span class="numero">36.</span> En un ABB de claves distintas, 30 es la raíz, 18 es su hijo izquierdo y 24 es el hijo derecho de 18. El hijo izquierdo de 24 está vacío. ¿Qué clave podría insertarse exactamente en ese hueco?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p36" value="0"><span class="letra">A.</span><span>17</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p36" value="1"><span class="letra">B.</span><span>24</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p36" value="2"><span class="letra">C.</span><span>27</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p36" value="3"><span class="letra">D.</span><span>21</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-37" data-correcta="1">
+          <legend><span class="numero">37.</span> Buscas la clave 20, que está ausente de un ABB. ¿Qué lista podría contener, en orden, todos los nodos visitados antes de llegar al enlace vacío?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p37" value="0"><span class="letra">A.</span><span>45 → 12 → 33 → 18 → 35</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p37" value="1"><span class="letra">B.</span><span>45 → 38 → 12 → 26 → 19</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p37" value="2"><span class="letra">C.</span><span>45 → 12 → 33 → 18 → 14</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p37" value="3"><span class="letra">D.</span><span>45 → 38 → 12 → 40 → 19</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-38" data-correcta="0">
+          <legend><span class="numero">38.</span> En un ABB no vacío de claves distintas, ¿qué afirmación debe cumplirse para los nodos que almacenan el mínimo y el máximo?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p38" value="0"><span class="letra">A.</span><span>El mínimo carece de hijo izquierdo y el máximo, de hijo derecho. Ambos pueden ser internos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p38" value="1"><span class="letra">B.</span><span>Tanto el mínimo como el máximo son hojas en cualquier ABB.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p38" value="2"><span class="letra">C.</span><span>El mínimo carece de hijo derecho y el máximo, de hijo izquierdo.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p38" value="3"><span class="letra">D.</span><span>Si existe un nodo interno, la raíz nunca puede ser uno de los extremos.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-39" data-correcta="2">
+          <legend><span class="numero">39.</span> En un ABB vacío insertas, en este orden, 12, 6, 19, 3, 9, 17 y 10. A continuación insertas 8. ¿Dónde termina 8?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p39" value="0"><span class="letra">A.</span><span>Como hijo derecho de 6.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p39" value="1"><span class="letra">B.</span><span>Como hijo izquierdo de 10.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p39" value="2"><span class="letra">C.</span><span>Como hijo izquierdo de 9.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p39" value="3"><span class="letra">D.</span><span>Como hijo derecho de 3.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-40" data-correcta="1">
+          <legend><span class="numero">40.</span> Construyes un ABB insertando 8, 12, 10, 15 y 9 en ese orden. Borras la raíz 8 con el procedimiento clásico. ¿Cuál es el nuevo preorden?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p40" value="0"><span class="letra">A.</span><span>9, 12, 10, 15</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p40" value="1"><span class="letra">B.</span><span>12, 10, 9, 15</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p40" value="2"><span class="letra">C.</span><span>12, 9, 10, 15</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p40" value="3"><span class="letra">D.</span><span>10, 9, 12, 15</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-41" data-correcta="3">
+          <legend><span class="numero">41.</span> Insertas 40, 20, 65, 10, 35, 50, 80 y 30 en un ABB vacío. Borras 40 mediante sustitución por su predecesor en inorden. ¿Qué pareja indica la nueva raíz y el nuevo hijo derecho de 20?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p41" value="0"><span class="letra">A.</span><span>50 y 35</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p41" value="1"><span class="letra">B.</span><span>35 y ningún hijo derecho</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p41" value="2"><span class="letra">C.</span><span>30 y 35</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p41" value="3"><span class="letra">D.</span><span>35 y 30</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-42" data-correcta="2">
+          <legend><span class="numero">42.</span> Un ABB tiene raíz 9. Su hijo izquierdo 4 tiene como único hijo al 6 por la derecha. Su hijo derecho 14 tiene como único hijo al 11 por la izquierda. ¿Qué nuevas raíces se obtienen al borrar 9 por predecesor y por sucesor, respectivamente?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p42" value="0"><span class="letra">A.</span><span>4 y 14</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p42" value="1"><span class="letra">B.</span><span>11 y 6</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p42" value="2"><span class="letra">C.</span><span>6 y 11</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p42" value="3"><span class="letra">D.</span><span>9 y 9</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-43" data-correcta="0">
+          <legend><span class="numero">43.</span> Al construir un ABB ordinario desde vacío insertando 1, 2, …, n, se cuenta una visita por cada nodo existente examinado. ¿Cuántas visitas acumulan las n inserciones?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p43" value="0"><span class="letra">A.</span><span>n(n−1)/2</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p43" value="1"><span class="letra">B.</span><span>n(n+1)/2</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p43" value="2"><span class="letra">C.</span><span>n−1</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p43" value="3"><span class="letra">D.</span><span>n⌊log₂ n⌋</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-44" data-correcta="1">
+          <legend><span class="numero">44.</span> En un ABB sin balanceo se insertan, por este orden, 1, 8, 2, 7, 3, 6, 4 y 5. Si la altura se mide en aristas, ¿cuál resulta?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p44" value="0"><span class="letra">A.</span><span>3</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p44" value="1"><span class="letra">B.</span><span>7</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p44" value="2"><span class="letra">C.</span><span>4</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p44" value="3"><span class="letra">D.</span><span>6</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-45" data-correcta="3">
+          <legend><span class="numero">45.</span> Construyes un ABB sin balanceo con n claves distintas, en una permutación elegida uniformemente. ¿Cuál es el par de costes totales ajustados para construirlo por inserciones, en esperanza y en el peor caso?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p45" value="0"><span class="letra">A.</span><span>Θ(n) en esperanza y Θ(n log n) en el peor caso.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p45" value="1"><span class="letra">B.</span><span>Θ(n log n) en ambos casos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p45" value="2"><span class="letra">C.</span><span>Θ(log n) en esperanza y Θ(n) en el peor caso.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p45" value="3"><span class="letra">D.</span><span>Θ(n log n) en esperanza y Θ(n²) en el peor caso.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-46" data-correcta="0">
+          <legend><span class="numero">46.</span> Ya tienes un puntero al nodo que quieres borrar de un ABB enlazado de altura h. El nodo tiene dos hijos y cada reenlace cuesta Θ(1). ¿Cuál es la cota ajustada de peor caso si usas su predecesor y dispones de enlaces al padre?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p46" value="0"><span class="letra">A.</span><span>Θ(h+1), porque todavía puede ser necesario descender muchos niveles para encontrar el predecesor.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p46" value="1"><span class="letra">B.</span><span>Θ(1), porque ya se conoce el nodo que se quiere borrar.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p46" value="2"><span class="letra">C.</span><span>Θ(log n), incluso si el árbol está degenerado.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p46" value="3"><span class="letra">D.</span><span>Θ(n), incluso si la altura h permanece logarítmica.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-47" data-correcta="2">
+          <legend><span class="numero">47.</span> El postorden de un ABB de claves distintas es 3, 8, 5, 9, 14, 12, 10. ¿Cuál es su preorden?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p47" value="0"><span class="letra">A.</span><span>10, 5, 3, 9, 8, 12, 14</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p47" value="1"><span class="letra">B.</span><span>10, 9, 5, 8, 3, 14, 12</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p47" value="2"><span class="letra">C.</span><span>10, 9, 5, 3, 8, 12, 14</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p47" value="3"><span class="letra">D.</span><span>10, 12, 14, 9, 5, 3, 8</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-48" data-correcta="1">
+          <legend><span class="numero">48.</span> Un ABB de claves distintas tiene recorrido por niveles 10, 5, 18, 8, 13, 16, visitando de izquierda a derecha dentro de cada nivel. ¿Qué se puede concluir?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p48" value="0"><span class="letra">A.</span><span>El recorrido fija el orden histórico en que se insertaron todas las claves.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p48" value="1"><span class="letra">B.</span><span>El recorrido fija la estructura, pero 5 y 18 pudieron insertarse en cualquiera de los dos órdenes.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p48" value="2"><span class="letra">C.</span><span>El recorrido solo fija la raíz. 16 puede ser hijo de 13 o de 18.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p48" value="3"><span class="letra">D.</span><span>Con estos datos, reinsertar las claves en ese orden siempre produce un árbol distinto.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-49" data-correcta="0">
+          <legend><span class="numero">49.</span> En un ABB fijo, 6 es la raíz. Su hijo izquierdo 3 tiene a 1 y 5 como hojas, y su hijo derecho 9 es una hoja. ¿Cuántos órdenes de inserción de esas cinco claves generan exactamente ese árbol desde vacío?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p49" value="0"><span class="letra">A.</span><span>8</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p49" value="1"><span class="letra">B.</span><span>4</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p49" value="2"><span class="letra">C.</span><span>12</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p49" value="3"><span class="letra">D.</span><span>24</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-50" data-correcta="3">
+          <legend><span class="numero">50.</span> Insertas en un ABB vacío 20, 10, 35, 15, 12, 17, 16 y 40. Un iterador inorden apunta a 17. ¿Qué clave señala después de incrementarlo una vez?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p50" value="0"><span class="letra">A.</span><span>15</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p50" value="1"><span class="letra">B.</span><span>16</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p50" value="2"><span class="letra">C.</span><span>35</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p50" value="3"><span class="letra">D.</span><span>20</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-51" data-correcta="2">
+          <legend><span class="numero">51.</span> En un ABB, el subárbol izquierdo de la raíz 20 es un nodo 10 con hijo derecho 15. La raíz tiene además a 30 como hijo derecho. Si un iterador permitiera cambiar la clave 15 en su propio nodo sin recolocarlo, ¿qué cambio conservaría las comparaciones con sus hijos y su padre 10, pero rompería la propiedad global del ABB?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p51" value="0"><span class="letra">A.</span><span>15 → 18</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p51" value="1"><span class="letra">B.</span><span>15 → 11</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p51" value="2"><span class="letra">C.</span><span>15 → 25</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p51" value="3"><span class="letra">D.</span><span>15 → 9</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-52" data-correcta="0">
+          <legend><span class="numero">52.</span> Insertas 1, 2, …, n en un ABB ordinario desde vacío. Comparas dos procesos independientes sobre copias del árbol obtenido. En uno borras siempre el mínimo y en el otro, siempre el máximo. Los reenlaces cuestan Θ(1). ¿Qué costes totales resultan?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p52" value="0"><span class="letra">A.</span><span>Θ(n) borrando mínimos y Θ(n²) borrando máximos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p52" value="1"><span class="letra">B.</span><span>Θ(n²) en ambos procesos por la altura inicial.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p52" value="2"><span class="letra">C.</span><span>Θ(n²) borrando mínimos y Θ(n) borrando máximos.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p52" value="3"><span class="letra">D.</span><span>Θ(n log n) en ambos procesos.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+      </section>
+      <section class="tema" id="avl" aria-labelledby="titulo-avl">
+        <h3 id="titulo-avl">Árboles AVL</h3>
+        <p class="rango">Preguntas 53–70</p>
+        <fieldset class="pregunta" id="p-53" data-correcta="2">
+          <legend><span class="numero">53.</span> En la notación k(I,D), I y D son los subárboles izquierdo y derecho, y ∅ indica vacío. ¿Cómo clasificas 30(20(10(5,∅),∅),40(35,45))?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p53" value="0"><span class="letra">A.</span><span>Es AVL porque las alturas de los hijos de la raíz difieren en uno.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p53" value="1"><span class="letra">B.</span><span>Es AVL porque todas las hojas están como máximo a un nivel de distancia entre sí.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p53" value="2"><span class="letra">C.</span><span>Es ABB, pero no AVL, porque el nodo 20 está desequilibrado.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p53" value="3"><span class="letra">D.</span><span>No es ABB porque 35 es mayor que 30 y menor que su padre 40.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-54" data-correcta="1">
+          <legend><span class="numero">54.</span> Con h(∅)=−1 y h(hoja)=0, ¿cuántos nodos tiene el AVL más pequeño de altura 5?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p54" value="0"><span class="letra">A.</span><span>12.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p54" value="1"><span class="letra">B.</span><span>20.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p54" value="2"><span class="letra">C.</span><span>31.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p54" value="3"><span class="letra">D.</span><span>63.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-55" data-correcta="3">
+          <legend><span class="numero">55.</span> ¿Puede la raíz de un AVL tener un subárbol con 15 nodos y el otro con solo 4? Toma h(hoja)=0.</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p55" value="0"><span class="letra">A.</span><span>No, porque la diferencia de tamaños tendría que ser como máximo uno.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p55" value="1"><span class="letra">B.</span><span>No, porque cuatro nodos requieren altura 1 y quince requieren al menos altura 3.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p55" value="2"><span class="letra">C.</span><span>Sí, pero solo si ambos tienen exactamente la misma altura.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p55" value="3"><span class="letra">D.</span><span>Sí, con un subárbol perfecto de altura 3 y un AVL de altura 2 con cuatro nodos.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-56" data-correcta="0">
+          <legend><span class="numero">56.</span> ¿Cuántos AVL etiquetados distintos existen con exactamente las claves {1, 2, 3, 4, 5}? Cuenta resultados finales, no secuencias de inserción.</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p56" value="0"><span class="letra">A.</span><span>6.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p56" value="1"><span class="letra">B.</span><span>4.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p56" value="2"><span class="letra">C.</span><span>8.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p56" value="3"><span class="letra">D.</span><span>14.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-57" data-correcta="2">
+          <legend><span class="numero">57.</span> Un AVL tiene raíz 30, hijo izquierdo 20 con hijos 10 y 25, e hijo derecho 40. Tras insertar 5, ¿dónde queda 25 después del primer reajuste?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p57" value="0"><span class="letra">A.</span><span>Como hijo derecho de 20, que sigue siendo hijo de 30.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p57" value="1"><span class="letra">B.</span><span>Como hijo izquierdo de 40.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p57" value="2"><span class="letra">C.</span><span>Como hijo izquierdo de 30, que ahora es hijo derecho de 20.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p57" value="3"><span class="letra">D.</span><span>Como nueva raíz, con 20 y 30 como hijos.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-58" data-correcta="3">
+          <legend><span class="numero">58.</span> Partiendo de vacío, insertas 40, 20, 70, 10, 30 y 25 en un AVL. ¿Cómo queda el árbol tras insertar 25?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p58" value="0"><span class="letra">A.</span><span>Raíz 20, con 10 a la izquierda y 40 a la derecha.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p58" value="1"><span class="letra">B.</span><span>Raíz 40, con 30 a la izquierda y 70 a la derecha.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p58" value="2"><span class="letra">C.</span><span>Raíz 25, con 20 a la izquierda y 40 a la derecha.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p58" value="3"><span class="letra">D.</span><span>Raíz 30, con 20 a la izquierda y 40 a la derecha.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-59" data-correcta="1">
+          <legend><span class="numero">59.</span> Un AVL tiene raíz 30, hijo izquierdo 10 e hijo derecho 50 con hijos 40 y 60. Insertas 45. ¿Qué reparación corresponde?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p59" value="0"><span class="letra">A.</span><span>Girar 30 a la izquierda y 50 a la derecha.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p59" value="1"><span class="letra">B.</span><span>Girar 50 a la derecha y 30 a la izquierda.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p59" value="2"><span class="letra">C.</span><span>Girar 40 a la derecha y 30 a la izquierda.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p59" value="3"><span class="letra">D.</span><span>Girar 30 a la derecha y 50 a la izquierda.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-60" data-correcta="0">
+          <legend><span class="numero">60.</span> Insertas 1, 2, 3, 4, 5 y 6, en este orden, en un AVL inicialmente vacío. ¿Cuál es su postorden final?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p60" value="0"><span class="letra">A.</span><span>1, 3, 2, 6, 5, 4.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p60" value="1"><span class="letra">B.</span><span>1, 2, 3, 4, 5, 6.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p60" value="2"><span class="letra">C.</span><span>4, 2, 1, 3, 5, 6.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p60" value="3"><span class="letra">D.</span><span>1, 3, 2, 5, 6, 4.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-61" data-correcta="3">
+          <legend><span class="numero">61.</span> Tras una sola inserción en un AVL válido, z es el primer ancestro desequilibrado al subir desde la hoja. Con FE=h(izq)−h(der), ¿qué par (FE de z, FE de su hijo más alto) puede darse?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p61" value="0"><span class="letra">A.</span><span>(+2, 0).</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p61" value="1"><span class="letra">B.</span><span>(−2, 0).</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p61" value="2"><span class="letra">C.</span><span>(−2, +2).</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p61" value="3"><span class="letra">D.</span><span>(+2, −1).</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-62" data-correcta="2">
+          <legend><span class="numero">62.</span> Tras insertar una clave en un AVL válido, se corrige el primer ancestro desequilibrado con el giro simple o doble adecuado. ¿Por qué basta con reparar ese punto?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p62" value="0"><span class="letra">A.</span><span>El subárbol corregido conserva la altura que tenía justo antes de rotar.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p62" value="1"><span class="letra">B.</span><span>La altura del subárbol corregido baja una unidad respecto a la que tenía antes de insertar.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p62" value="2"><span class="letra">C.</span><span>La altura vuelve a la que tenía antes de la inserción y los ancestros no reciben un aumento de altura.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p62" value="3"><span class="letra">D.</span><span>La raíz de todo AVL siempre queda equilibrada después de cualquier rotación interna.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-63" data-correcta="1">
+          <legend><span class="numero">63.</span> Después de borrar una hoja, un nodo z queda con FE=+2 y su hijo izquierdo con FE=0, usando FE=h(izq)−h(der). ¿Qué reparación basta con una sola rotación y qué pasa con la altura del subárbol respecto a antes del borrado?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p63" value="0"><span class="letra">A.</span><span>Rotación izquierda sobre z. La altura queda igual.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p63" value="1"><span class="letra">B.</span><span>Rotación derecha sobre z. La altura queda igual.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p63" value="2"><span class="letra">C.</span><span>Rotación derecha sobre z. La altura baja una unidad.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p63" value="3"><span class="letra">D.</span><span>Rotación izquierda sobre el hijo izquierdo de z. La altura baja una unidad.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-64" data-correcta="3">
+          <legend><span class="numero">64.</span> Un AVL tiene raíz 40, lado izquierdo 20(10,30) y lado derecho 60(50(45,55),70(65,75)), donde k(I,D) indica sus hijos. Para borrar 40 se copia su sucesor inorden y se elimina físicamente el nodo que lo contenía. ¿En qué nodo empieza la revisión de alturas?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p64" value="0"><span class="letra">A.</span><span>En el nodo de la raíz, que ahora contiene 45.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p64" value="1"><span class="letra">B.</span><span>En 20, por ser la raíz del subárbol izquierdo.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p64" value="2"><span class="letra">C.</span><span>En 60, por ser la raíz del subárbol derecho.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p64" value="3"><span class="letra">D.</span><span>En 50, porque era el padre del nodo 45 que se ha retirado.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-65" data-correcta="0">
+          <legend><span class="numero">65.</span> En el AVL 5(2(1,3(∅,4)),8(6(∅,7),10(9,11(∅,12)))), borras 1. ¿Qué secuencia de giros simples aplica el reajuste de abajo arriba? En k(I,D), ∅ indica un hijo vacío.</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p65" value="0"><span class="letra">A.</span><span>Izquierda sobre 2 y luego izquierda sobre 5.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p65" value="1"><span class="letra">B.</span><span>Izquierda sobre 2, sin revisar más desequilibrios.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p65" value="2"><span class="letra">C.</span><span>Izquierda sobre 5 y luego derecha sobre 8.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p65" value="3"><span class="letra">D.</span><span>Derecha sobre 2 y luego izquierda sobre 5.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-66" data-correcta="2">
+          <legend><span class="numero">66.</span> Una rotación izquierda eleva a y, que era hijo derecho de x. Tras actualizar los enlaces, ¿en qué orden recalculas las dos alturas almacenadas con h(n)=1+máx(h(izq),h(der))?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p66" value="0"><span class="letra">A.</span><span>Primero y y después x, porque y es ahora la raíz del tramo.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p66" value="1"><span class="letra">B.</span><span>Solo y, porque x preserva su conjunto original de descendientes.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p66" value="2"><span class="letra">C.</span><span>Primero x y después y, porque y pasa a depender de la altura de x.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p66" value="3"><span class="letra">D.</span><span>Cualquiera, porque ninguno de los dos queda como hijo del otro.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-67" data-correcta="1">
+          <legend><span class="numero">67.</span> Una implementación de AVL calcula recursivamente desde cero las alturas de ambos hijos de la raíz para revisar su factor de equilibrio. Si el árbol tiene n nodos, ¿qué coste tiene solo esa revisión?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p67" value="0"><span class="letra">A.</span><span>Θ(log n), porque la recursión tiene esa profundidad.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p67" value="1"><span class="letra">B.</span><span>Θ(n), porque se visitan los nodos de los dos subárboles.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p67" value="2"><span class="letra">C.</span><span>Θ(1), porque se obtienen solo dos números.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p67" value="3"><span class="letra">D.</span><span>Θ(n log n), porque cada nodo exige una búsqueda desde la raíz.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-68" data-correcta="3">
+          <legend><span class="numero">68.</span> ¿Puede un AVL de al menos tres nodos con claves distintas ser simultáneamente un APO-mín o un APO-máx?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p68" value="0"><span class="letra">A.</span><span>Sí, como APO-mín si su raíz tiene la clave mediana.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p68" value="1"><span class="letra">B.</span><span>Sí, como APO-máx si su subárbol izquierdo es perfecto.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p68" value="2"><span class="letra">C.</span><span>Sí, en ambos casos si el AVL es completo.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p68" value="3"><span class="letra">D.</span><span>No, porque la raíz debe tener ambos hijos y hay una clave menor y otra mayor que ella.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-69" data-correcta="0">
+          <legend><span class="numero">69.</span> En el inorden de un AVL de claves distintas, las claves inmediatamente anterior y posterior a 35 son 30 y 40. Si cambias solo el valor del nodo 35, ¿qué sustitución mantiene los invariantes?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p69" value="0"><span class="letra">A.</span><span>37.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p69" value="1"><span class="letra">B.</span><span>29.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p69" value="2"><span class="letra">C.</span><span>40.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p69" value="3"><span class="letra">D.</span><span>41.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+        <fieldset class="pregunta" id="p-70" data-correcta="2">
+          <legend><span class="numero">70.</span> ¿Cuál de estas secuencias puede ser el preorden exacto de un AVL con claves distintas?</legend>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="p70" value="0"><span class="letra">A.</span><span>20, 10, 5, 2, 30.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p70" value="1"><span class="letra">B.</span><span>20, 10, 30, 5, 40.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p70" value="2"><span class="letra">C.</span><span>20, 10, 5, 15, 30.</span><span class="marca"></span></label>
+            <label class="opcion"><input type="radio" name="p70" value="3"><span class="letra">D.</span><span>20, 10, 5, 2, 15.</span><span class="marca"></span></label>
+          </div>
+          <p class="feedback" hidden></p>
+        </fieldset>
+      </section>
+    </form>
+  </section>
+  <section class="hoja soluciones" id="soluciones">
+    <h2>Soluciones razonadas</h2>
+    <details>
+      <summary>Introducción, recorridos y representación · 1–17</summary>
+      <ol class="lista-soluciones" start="1" role="list">
+        <li id="s-01"><strong><a href="#p-01">1. A</a></strong> · (2, 1, 4)<p>R → A → C mide 2 aristas, A → C mide 1 y entre C y D se sigue C → A → R → B → D, de longitud 4.</p></li>
+        <li id="s-02"><strong><a href="#p-02">2. C</a></strong> · A R D B E C<p>Se visita A, después R y luego los subárboles de B y C. En B se aplica la misma regla y queda D B E.</p></li>
+        <li id="s-03"><strong><a href="#p-03">3. A</a></strong> · 3 y 9<p>Con altura 2 caben 7 nodos y con altura 3 caben hasta 15. Una cadena de 10 nodos alcanza la altura máxima 9.</p></li>
+        <li id="s-04"><strong><a href="#p-04">4. D</a></strong> · 9 nodos.<p>Un camino máximo tiene cinco nodos y sus cuatro nodos internos necesitan un hijo adicional cada uno. Así se alcanza el mínimo de 9. Los tamaños homogéneos son impares y con altura 4 caben como máximo 31 nodos.</p></li>
+        <li id="s-05"><strong><a href="#p-05">5. A</a></strong> · 6<p>Hay 14 aristas. Si x nodos tienen dos hijos, 4 + 2x = 14, así que x = 5. Los otros 15 − 4 − 5 = 6 nodos son hojas.</p></li>
+        <li id="s-06"><strong><a href="#p-06">6. B</a></strong> · A D E C P R M<p>M separa el subárbol de C del de R. E tiene a D a la izquierda y R tiene a P a la izquierda. El postorden termina cada subárbol con su raíz.</p></li>
+        <li id="s-07"><strong><a href="#p-07">7. B</a></strong> · Es el hijo derecho de D.<p>A es la raíz. En su izquierda, el postorden E D B da la raíz B. D y E están tras B en inorden, y tras D aparece E.</p></li>
+        <li id="s-08"><strong><a href="#p-08">8. C</a></strong> · Ninguno.<p>El inorden obliga a que A y D sean el subárbol izquierdo de R. En el preorden, ese bloque tendría que ocupar las dos posiciones siguientes y allí aparecen C y A.</p></li>
+        <li id="s-09"><strong><a href="#p-09">9. A</a></strong> · 4<p>Los recorridos fuerzan la cadena A → B → C. Cada uno de los dos enlaces puede ir a izquierda o derecha, de forma independiente.</p></li>
+        <li id="s-10"><strong><a href="#p-10">10. B</a></strong> · C A B E D F<p>C divide el inorden en A B y D E F. En cada parte, el primer nodo que aparece por niveles es su raíz, A y E respectivamente.</p></li>
+        <li id="s-11"><strong><a href="#p-11">11. D</a></strong> · Como hijo derecho de A.<p>Tras R se empieza por su hijo izquierdo A. El primer x cierra la izquierda de A y la siguiente etiqueta, B, ocupa la derecha.</p></li>
+        <li id="s-12"><strong><a href="#p-12">12. B</a></strong> · La secuencia de claves en inorden, pero la forma puede seguir siendo ambigua.<p>El inorden con huecos alterna x, clave, x, clave, hasta terminar en x. A con hijo izquierdo B y B con hijo derecho A producen ambos x B x A x.</p></li>
+        <li id="s-13"><strong><a href="#p-13">13. D</a></strong> · U es ancestro de V.<p>Un ancestro se visita antes al entrar en preorden y después al salir en postorden. Dos nodos de ramas disjuntas mantienen su orden relativo en ambos recorridos.</p></li>
+        <li id="s-14"><strong><a href="#p-14">14. D</a></strong> · C, B y B, C.<p>En postorden se agota la rama izquierda y se visita C antes que B. Por niveles, B tiene profundidad 1 y C profundidad 2.</p></li>
+        <li id="s-15"><strong><a href="#p-15">15. A</a></strong> · 10<p>Primero se obtiene 3 + 2 = 5. La resta toma 10 como operando izquierdo y 5 como derecho. Después se multiplica 10 − 5 por 2.</p></li>
+        <li id="s-16"><strong><a href="#p-16">16. B</a></strong> · Son isomorfos, pero su igualdad estructural con lados fijos es falsa.<p>Un intercambio en A transforma un árbol en el otro. La igualdad compara izquierda con izquierda y encuentra B frente a un hueco vacío.</p></li>
+        <li id="s-17"><strong><a href="#p-17">17. C</a></strong> · 31<p>Los nodos ocupan 0, 2, 6, 14 y 30. Para poder acceder a la posición 30 con base cero hacen falta 31 posiciones.</p></li>
+      </ol>
+    </details>
+    <details>
+      <summary>APO y montículos · 18–35</summary>
+      <ol class="lista-soluciones" start="18" role="list">
+        <li id="s-18"><strong><a href="#p-18">18. C</a></strong> · Las hojas van de 7 a 13. M[6] solo tiene hijo izquierdo, en 13.<p>El primer índice de hoja es ⌊14/2⌋ = 7. Los hijos de 6 tendrían índices 13 y 14, pero 14 queda fuera del vector.</p></li>
+        <li id="s-19"><strong><a href="#p-19">19. B</a></strong> · [2, 4, 3, 8, 7, 6, 5, 9]<p>En el vector correcto cada padre es menor o igual que sus hijos. Al comprobar los demás se detectan aristas que invierten ese orden, como 8 → 7, 7 → 4 o 4 → 3.</p></li>
+        <li id="s-20"><strong><a href="#p-20">20. D</a></strong> · [2, 4, 6, 8, 11, 9, 10, 12]<p>Desde el índice 7, el 2 sube por 3, 1 y 0. Cada antiguo padre ocupa el hueco que el 2 acaba de abandonar.</p></li>
+        <li id="s-21"><strong><a href="#p-21">21. A</a></strong> · [3, 4, 6, 8, 9, 10]<p>El 10 sustituye al 1, baja a la posición del 3 y encuentra un único hijo, el 6. Aún debe intercambiarse con él.</p></li>
+        <li id="s-22"><strong><a href="#p-22">22. C</a></strong> · Tanto [3, 7, 3, 9, 8] como [3, 3, 9, 7, 8].<p>Al mover el 9 a la raíz, ambos hijos valen 3. Si baja por la izquierda, aún intercambia con 7. Si baja por la derecha, ya está en una hoja.</p></li>
+        <li id="s-23"><strong><a href="#p-23">23. B</a></strong> · Θ(n) en creciente y Θ(n log n) en decreciente.<p>En orden creciente, la nueva clave queda donde se añade. En orden decreciente, cada inserción sube hasta la raíz y la suma de las profundidades iniciales es Θ(n log n).</p></li>
+        <li id="s-24"><strong><a href="#p-24">24. A</a></strong> · Θ(n), por la copia durante la ampliación.<p>La clave nueva queda en la última posición. Aun así, la ampliación de esta llamada copia n elementos. El coste amortizado de ampliar el vector es una cuestión distinta.</p></li>
+        <li id="s-25"><strong><a href="#p-25">25. D</a></strong> · Θ(1) y Θ(n).<p>El mínimo está en la raíz. Para una clave arbitraria, muchas ramas pueden seguir siendo candidatas. Por ejemplo, si las claves internas son menores que la buscada, puede ser preciso comprobar un número lineal de hojas.</p></li>
+        <li id="s-26"><strong><a href="#p-26">26. C</a></strong> · El que tiene raíz 11, porque todos sus descendientes valen al menos 11.<p>Si la raíz de un subárbol excede 8, también lo hacen sus descendientes. Una raíz menor que 8 puede tener descendientes con valor 8.</p></li>
+        <li id="s-27"><strong><a href="#p-27">27. A</a></strong> · Con claves distintas, el máximo es una hoja. Con empates, el valor máximo también puede aparecer en un nodo interno.<p>Un nodo interno de un APO-min con claves distintas tiene hijos estrictamente mayores. Con empates, un nodo interno y sus descendientes pueden compartir el máximo, como en [1, 4, 4, 4].</p></li>
+        <li id="s-28"><strong><a href="#p-28">28. B</a></strong> · 20.<p>La raíz es 1 y la forma tiene tres nodos a la izquierda y dos a la derecha. Hay 10 maneras de elegir las tres claves del lado izquierdo y dos formas de ordenar sus hojas. El lado derecho queda fijado.</p></li>
+        <li id="s-29"><strong><a href="#p-29">29. D</a></strong> · Comparando M[1] y M[2] y tomando la menor.<p>Tras la raíz, todas las claves pertenecen a uno de los dos subárboles. El mínimo de cada subárbol se encuentra en su raíz.</p></li>
+        <li id="s-30"><strong><a href="#p-30">30. B</a></strong> · [1, 3, 5, 8, 7, 9]<p>En la forma completa de seis nodos, el bloque izquierdo del postorden tiene tres etiquetas [8, 7, 3] y el derecho tiene dos [9, 5]. En cada bloque la raíz va al final.</p></li>
+        <li id="s-31"><strong><a href="#p-31">31. D</a></strong> · Usar un APO-max y excluir del tramo activo la posición final tras cada intercambio.<p>El mayor elemento pendiente se desplaza a la última posición activa y queda fijado allí. Con un APO-min y los mismos pasos se irían fijando los menores desde el final.</p></li>
+        <li id="s-32"><strong><a href="#p-32">32. C</a></strong> · Θ(n), porque abundan los nodos internos cercanos a las hojas y sus hundimientos son cortos.<p>Hay del orden de n/2ʰ nodos con altura al menos h. La suma de las alturas de los nodos internos es lineal, al igual que el número de nodos internos que se revisan.</p></li>
+        <li id="s-33"><strong><a href="#p-33">33. A</a></strong> · Haces flotar 4 sobre 7 y queda [1, 4, 2, 7, 10, 3].<p>En el hueco que dejó 9, el padre de 4 es 7. La infracción está por encima, así que 4 debe subir y detenerse al llegar bajo el 1.</p></li>
+        <li id="s-34"><strong><a href="#p-34">34. B</a></strong> · El par (prioridad, número de llegada creciente), comparado lexicográficamente.<p>La prioridad manda en el primer componente. Si dos prioridades coinciden, el número de llegada menor corresponde al elemento que entró antes.</p></li>
+        <li id="s-35"><strong><a href="#p-35">35. C</a></strong> · No, porque el hijo de la raíz del que descendía la última hoja permanece y tiene una clave menor que ella.<p>Desde cuatro nodos, la última hoja está al menos a profundidad 2. Su antepasado situado a profundidad 1 conserva su posición y, por el orden estricto, es menor que la clave trasladada.</p></li>
+      </ol>
+    </details>
+    <details>
+      <summary>Árboles binarios de búsqueda · 36–52</summary>
+      <ol class="lista-soluciones" start="36" role="list">
+        <li id="s-36"><strong><a href="#p-36">36. D</a></strong> · 21<p>El hueco hereda todas las restricciones de sus antecesores. La clave debe ser mayor que 18 y menor que 24. Solo 21 pertenece a ese intervalo.</p></li>
+        <li id="s-37"><strong><a href="#p-37">37. B</a></strong> · 45 → 38 → 12 → 26 → 19<p>La ruta válida toma izquierda, izquierda, derecha, izquierda y derecha. Cada nodo respeta el intervalo fijado por los ancestros. Por ejemplo, 35 queda fuera de cualquier rama situada a la izquierda de 33.</p></li>
+        <li id="s-38"><strong><a href="#p-38">38. A</a></strong> · El mínimo carece de hijo izquierdo y el máximo, de hijo derecho. Ambos pueden ser internos.<p>Un hijo izquierdo del mínimo tendría una clave aún menor. El máximo cumple la condición simétrica. Un árbol inclinado puede tener uno de sus extremos en la raíz.</p></li>
+        <li id="s-39"><strong><a href="#p-39">39. C</a></strong> · Como hijo izquierdo de 9.<p>La búsqueda de un hueco sigue 12 → 6 → 9. Al ser 8 menor que 9, ocupa el hijo izquierdo vacío de 9.</p></li>
+        <li id="s-40"><strong><a href="#p-40">40. B</a></strong> · 12, 10, 9, 15<p>La raíz 8 solamente tiene hijo derecho. Se promueve el subárbol completo de raíz 12 y sus enlaces internos siguen iguales. La búsqueda del sucesor se reserva para la estrategia de borrado con dos hijos.</p></li>
+        <li id="s-41"><strong><a href="#p-41">41. D</a></strong> · 35 y 30<p>35, el máximo del subárbol izquierdo, sustituye a 40. En su posición original, 35 tenía un hijo izquierdo, 30. Al retirar el 35 original, 30 pasa a ser hijo derecho de 20.</p></li>
+        <li id="s-42"><strong><a href="#p-42">42. C</a></strong> · 6 y 11<p>El predecesor es el máximo del subárbol izquierdo, 6. El sucesor es el mínimo del derecho, 11. Ambos son reemplazos válidos y originan árboles distintos.</p></li>
+        <li id="s-43"><strong><a href="#p-43">43. A</a></strong> · n(n−1)/2<p>La primera inserción parte de un árbol vacío. Cada inserción posterior examina todos los nodos de la cadena existente. La suma es 0 + 1 + ⋯ + (n−1).</p></li>
+        <li id="s-44"><strong><a href="#p-44">44. B</a></strong> · 7<p>Las inserciones van estrechando un mismo intervalo entre extremos. El camino desde la raíz alterna derecha e izquierda y acaba incluyendo los ocho nodos, con siete aristas.</p></li>
+        <li id="s-45"><strong><a href="#p-45">45. D</a></strong> · Θ(n log n) en esperanza y Θ(n²) en el peor caso.<p>La inserción sobre k claves cuesta Θ(log k) en esperanza con ese modelo. La suma da Θ(n log n). Una permutación creciente obliga a recorrer 0, 1, …, n−1 nodos.</p></li>
+        <li id="s-46"><strong><a href="#p-46">46. A</a></strong> · Θ(h+1), porque todavía puede ser necesario descender muchos niveles para encontrar el predecesor.<p>Se baja al hijo izquierdo y luego se avanza por la derecha hasta el extremo. Esa ruta puede tener longitud proporcional a h. Los reenlaces posteriores son constantes bajo la hipótesis dada.</p></li>
+        <li id="s-47"><strong><a href="#p-47">47. C</a></strong> · 10, 9, 5, 3, 8, 12, 14<p>10 es la última clave y por tanto la raíz. Los bloques izquierdo y derecho terminan en sus raíces 9 y 12. Al repetir la partición, 5 queda a la izquierda de 9 con hijos 3 y 8, y 14 queda a la derecha de 12.</p></li>
+        <li id="s-48"><strong><a href="#p-48">48. B</a></strong> · El recorrido fija la estructura, pero 5 y 18 pudieron insertarse en cualquiera de los dos órdenes.<p>Reinsertar el recorrido por niveles reproduce el ABB porque cada antecesor aparece antes que sus descendientes. La inserción histórica admite intercambiar claves de ramas independientes, como 5 y 18.</p></li>
+        <li id="s-49"><strong><a href="#p-49">49. A</a></strong> · 8<p>6 debe ir primero. En la subsecuencia izquierda, 3 precede a 1 y 5, que se pueden intercambiar. Para cada uno de esos dos órdenes se puede colocar 9 en cualquiera de las cuatro posiciones restantes.</p></li>
+        <li id="s-50"><strong><a href="#p-50">50. D</a></strong> · 20<p>17 carece de hijo derecho. Se sube pasando por 15 y 10, de cuyos hijos derechos se viene. El primer antecesor alcanzado desde su lado izquierdo es 20.</p></li>
+        <li id="s-51"><strong><a href="#p-51">51. C</a></strong> · 15 → 25<p>25 sigue siendo mayor que su padre 10, y el nodo carece de hijos. Sin embargo, permanece en el subárbol izquierdo de 20, donde cada clave debe ser menor que 20.</p></li>
+        <li id="s-52"><strong><a href="#p-52">52. A</a></strong> · Θ(n) borrando mínimos y Θ(n²) borrando máximos.<p>En la cadena derecha, el mínimo es siempre la raíz actual y se reemplaza por su único hijo en tiempo constante. El máximo queda al fondo de la cadena, cuyo recorrido tiene longitud proporcional al tamaño actual.</p></li>
+      </ol>
+    </details>
+    <details>
+      <summary>Árboles AVL · 53–70</summary>
+      <ol class="lista-soluciones" start="53" role="list">
+        <li id="s-53"><strong><a href="#p-53">53. C</a></strong> · Es ABB, pero no AVL, porque el nodo 20 está desequilibrado.<p>Las claves respetan las restricciones de sus ancestros y la raíz tiene hijos de alturas 2 y 1. En 20, las alturas son 1 y −1, con una diferencia de 2.</p></li>
+        <li id="s-54"><strong><a href="#p-54">54. B</a></strong> · 20.<p>Se alcanzan las alturas mínimas combinando hijos de alturas h−1 y h−2. Desde un hijo vacío, los tamaños mínimos son 0, 1, 2, 4, 7, 12 y 20.</p></li>
+        <li id="s-55"><strong><a href="#p-55">55. D</a></strong> · Sí, con un subárbol perfecto de altura 3 y un AVL de altura 2 con cuatro nodos.<p>Quince nodos llenan los niveles 0 a 3. El AVL mínimo de altura 2 tiene cuatro nodos. La raíz cumple el equilibrio porque la diferencia de alturas es 1.</p></li>
+        <li id="s-56"><strong><a href="#p-56">56. A</a></strong> · 6.<p>La altura debe ser 2, pues 5 excede la capacidad de altura 1 y queda por debajo del mínimo de altura 3. Los tamaños de los hijos pueden ser (1,3), (2,2) o (3,1), con 1, 4 y 1 formas, respectivamente. El inorden asigna las claves.</p></li>
+        <li id="s-57"><strong><a href="#p-57">57. C</a></strong> · Como hijo izquierdo de 30, que ahora es hijo derecho de 20.<p>El primer nodo desequilibrado es 30, en un caso izquierda–izquierda. La rotación a la derecha eleva 20 y transfiere su anterior rama derecha, 25, a la izquierda de 30.</p></li>
+        <li id="s-58"><strong><a href="#p-58">58. D</a></strong> · Raíz 30, con 20 a la izquierda y 40 a la derecha.<p>El primer desequilibrio está en 40 y se produce en la rama derecha de su hijo izquierdo. Giras 20 a la izquierda y 40 a la derecha. Se eleva 30 y 25 queda como hijo derecho de 20.</p></li>
+        <li id="s-59"><strong><a href="#p-59">59. B</a></strong> · Girar 50 a la derecha y 30 a la izquierda.<p>45 entra bajo la rama izquierda del hijo derecho de 30. En ese caso, girar primero 50 a la derecha eleva 40. Después, la rotación izquierda sobre 30 deja a 40 como raíz.</p></li>
+        <li id="s-60"><strong><a href="#p-60">60. A</a></strong> · 1, 3, 2, 6, 5, 4.<p>La última rotación izquierda eleva 4. Su subárbol izquierdo tiene raíz 2 con hijos 1 y 3. El derecho tiene raíz 5 e hijo derecho 6. Las raíces de los subárboles se visitan al final.</p></li>
+        <li id="s-61"><strong><a href="#p-61">61. D</a></strong> · (+2, −1).<p>El hijo más alto de z sigue equilibrado, ya que z es el primer ancestro que falla. Su altura ha crecido, así que su factor es +1 o −1. El par (+2, −1) identifica el caso izquierda–derecha.</p></li>
+        <li id="s-62"><strong><a href="#p-62">62. C</a></strong> · La altura vuelve a la que tenía antes de la inserción y los ancestros no reciben un aumento de altura.<p>La reparación local de una inserción restaura la altura previa del subárbol. La nueva raíz del tramo puede cambiar, pero su padre ve la misma altura que antes de insertar.</p></li>
+        <li id="s-63"><strong><a href="#p-63">63. B</a></strong> · Rotación derecha sobre z. La altura queda igual.<p>El empate en el hijo pesado admite una rotación simple hacia la derecha. Si los hijos de ese hijo miden t, tras rotar las alturas bajo la nueva raíz son t y t+1, y la altura total se mantiene.</p></li>
+        <li id="s-64"><strong><a href="#p-64">64. D</a></strong> · En 50, porque era el padre del nodo 45 que se ha retirado.<p>El sucesor 45 es el mínimo del subárbol derecho. Copiar su clave en la raíz no elimina ninguna rama. El primer punto cuya altura puede cambiar está sobre el lugar de la retirada física.</p></li>
+        <li id="s-65"><strong><a href="#p-65">65. A</a></strong> · Izquierda sobre 2 y luego izquierda sobre 5.<p>Al caer 1, el nodo 2 queda pesado a la derecha y gira. Ese tramo baja de altura 2 a altura 1, de modo que 5 queda pesado a la derecha y también gira.</p></li>
+        <li id="s-66"><strong><a href="#p-66">66. C</a></strong> · Primero x y después y, porque y pasa a depender de la altura de x.<p>Al terminar la rotación, x es hijo izquierdo de y. Calcular h(y) antes de h(x) usaría el valor de x previo al cambio de sus hijos.</p></li>
+        <li id="s-67"><strong><a href="#p-67">67. B</a></strong> · Θ(n), porque se visitan los nodos de los dos subárboles.<p>La profundidad de la recursión y el número de llamadas miden cosas distintas. En esta revisión se recorren ambos subárboles completos. Con alturas almacenadas, consultar las de los hijos cuesta Θ(1).</p></li>
+        <li id="s-68"><strong><a href="#p-68">68. D</a></strong> · No, porque la raíz debe tener ambos hijos y hay una clave menor y otra mayor que ella.<p>Si la raíz careciera de un hijo, AVL obligaría a que el otro fuera como máximo una hoja. Con ambos hijos, el izquierdo tiene una clave menor y el derecho una mayor, lo que descarta las dos propiedades de montículo.</p></li>
+        <li id="s-69"><strong><a href="#p-69">69. A</a></strong> · 37.<p>Cualquier valor estrictamente entre 30 y 40 conserva el inorden creciente y la unicidad. La forma no cambia, así que también se mantienen las alturas y el equilibrio.</p></li>
+        <li id="s-70"><strong><a href="#p-70">70. C</a></strong> · 20, 10, 5, 15, 30.<p>El preorden válido da 20(10(5,15),30), con diferencia de alturas 1 en la raíz. En la secuencia que coloca 5 tras 30, el 5 cae en el bloque derecho de 20 y viola el orden ABB. Los otros candidatos dejan algún nodo desequilibrado.</p></li>
+      </ol>
+    </details>
+  </section>
+</main>
+<footer class="ancho">
+  <p>Temario de consulta. <a href="1.arboles-intro.pdf">Introducción</a> · <a href="5.tiposdearboles-APO.pdf">APO</a> · <a href="6.tiposdearboles-ABB.pdf">ABB</a> · <a href="7.tiposdearboles-AVL.pdf">AVL</a></p>
+  <p>Modelos de práctica. <a href="ej-test1.pdf">Ejercicios test 1</a> · <a href="test-propuesto.pdf">Test propuesto</a> · <a href="ej-test-arb.pdf">Ejercicios de árboles</a></p>
+</footer>
+<script>
+  const formulario = document.getElementById('preguntas');
+  const preguntas = Array.from(formulario.querySelectorAll('.pregunta'));
+  const resultado = document.getElementById('resultado');
+  const incluirSoluciones = document.getElementById('incluir-soluciones');
+  const seccionesSolucion = Array.from(document.querySelectorAll('#soluciones details'));
+  let corregido = false;
+  let estadoImpresion;
+
+  function actualizar() {
+    let respondidas = 0;
+    let aciertos = 0;
+    for (const pregunta of preguntas) {
+      const elegida = pregunta.querySelector('input:checked');
+      const correcta = pregunta.dataset.correcta;
+      const numero = pregunta.id.slice(2);
+      const comentario = pregunta.querySelector('.feedback');
+      const acierto = elegida && elegida.value === correcta;
+
+      if (elegida) respondidas += 1;
+      if (acierto) aciertos += 1;
+
+      for (const opcion of pregunta.querySelectorAll('.opcion')) {
+        const radio = opcion.querySelector('input');
+        const esCorrecta = corregido && radio.value === correcta;
+        const esIncorrecta = corregido && radio.checked && !esCorrecta;
+        opcion.classList.toggle('es-correcta', esCorrecta);
+        opcion.classList.toggle('es-incorrecta', esIncorrecta);
+        opcion.querySelector('.marca').textContent = esCorrecta ? 'Respuesta correcta' : esIncorrecta ? 'Opción marcada incorrecta' : '';
+      }
+
+      comentario.hidden = !corregido;
+      if (corregido) {
+        const explicacion = document.querySelector('#s-' + numero + ' p').textContent;
+        const estado = !elegida ? 'Sin responder. ' : acierto ? 'Correcta. ' : 'Incorrecta. ';
+        comentario.textContent = estado + explicacion;
+      }
+    }
+
+    resultado.textContent = corregido
+      ? aciertos + ' de ' + preguntas.length + ' correctas · ' + (preguntas.length - respondidas) + ' sin responder'
+      : respondidas + ' de ' + preguntas.length + ' respondidas';
+  }
+
+  formulario.addEventListener('change', actualizar);
+  document.getElementById('corregir').addEventListener('click', () => {
+    corregido = true;
+    actualizar();
+  });
+  document.getElementById('reiniciar').addEventListener('click', () => {
+    formulario.reset();
+    corregido = false;
+    actualizar();
+  });
+  document.getElementById('imprimir').addEventListener('click', () => window.print());
+
+  function actualizarImpresion() {
+    document.body.classList.toggle('imprimir-soluciones', incluirSoluciones.checked);
+  }
+  incluirSoluciones.addEventListener('change', actualizarImpresion);
+  window.addEventListener('beforeprint', () => {
+    actualizarImpresion();
+    if (incluirSoluciones.checked) {
+      estadoImpresion = seccionesSolucion.map(seccion => seccion.open);
+      for (const seccion of seccionesSolucion) seccion.open = true;
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    if (estadoImpresion) {
+      seccionesSolucion.forEach((seccion, indice) => { seccion.open = estadoImpresion[indice]; });
+      estadoImpresion = undefined;
+    }
+  });
+
+  document.getElementById('acciones').hidden = false;
+  actualizar();
+</script>
+</body>
+</html>

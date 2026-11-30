@@ -1,0 +1,69 @@
+/**
+ * @mainpage Práctica 3. Contenedores lineales y no lineales
+ * @author Renato Ramirez Vida
+ *
+ * Esta práctica de Estructuras de Datos implementa tres tipos de datos
+ * abstractos con contenedores de la biblioteca estándar de C++.
+ *
+ * @section tipos_abstractos Tipos de datos abstractos
+ *
+ * - @ref Diccionario almacena claves ordenadas en una lista. Cada clave
+ *   aparece una vez y tiene asociada una lista de significados. Permite
+ *   buscar claves, consultar intervalos y combinar diccionarios.
+ * - @ref Dictionary almacena palabras únicas en un conjunto ordenado.
+ *   Permite buscar palabras, seleccionarlas por longitud y contar
+ *   apariciones de un carácter.
+ * - @ref Guia_Tlf almacena contactos en un mapa ordenado por nombre.
+ *   Cada nombre tiene un teléfono asociado. Permite modificar contactos,
+ *   combinar guías y seleccionar nombres por prefijo.
+ *
+ * Los tres TDA proporcionan iteradores para recorrer sus elementos en orden.
+ *
+ * @section compilacion Compilación y documentación
+ *
+ * Para construir los programas se necesita un compilador compatible con
+ * C++14 y CMake 3.13 o posterior. Con Doxygen instalado, la misma compilación
+ * genera la documentación. Ejecuta estos comandos desde la raíz de la entrega.
+ *
+ * @code{.sh}
+ * cmake -S . -B build
+ * cmake --build build
+ * @endcode
+ *
+ * La documentación se puede abrir en @c build/doc_doxygen/html/index.html.
+ *
+ * @section programas Programas con los datos de ejemplo
+ *
+ * @code{.sh}
+ * ./build/usodiccionario < data/data_dicc_listas.txt
+ * ./build/palabras_longitud data/diccionario_set.txt 5
+ * ./build/apariciones data/diccionario_set.txt a
+ * ./build/union data/diccionario_set.txt data/diccionario_pub_set.txt
+ * ./build/inter data/guia.txt data/guia2.txt
+ * ./build/modificar data/guia.txt "Carlos Fardon Rue" 600000000
+ * ./build/filtro data/guia.txt Car
+ * @endcode
+ *
+ * @c modificar imprime la guía con el cambio aplicado en memoria.
+ * @c apariciones recibe un carácter de un byte, como el argumento de
+ * @ref Dictionary::getOccurrences.
+ *
+ * @section uso_ia Uso de IA
+ *
+ * Se utilizó Codex como apoyo para implementar, revisar y probar la práctica.
+ *
+ * - En @ref Diccionario se revisaron los tipos dependientes, las listas de
+ *   inicialización y el acceso a los iteradores internos mediante @c friend.
+ *   También se revisó la unión de significados, que requiere combinar las
+ *   listas de una clave común y conservar la primera aparición de cada
+ *   significado.
+ * - En @ref Dictionary y @ref Guia_Tlf se utilizó para completar operaciones,
+ *   corregir los iteradores y comprobar los operadores de entrada y salida
+ *   con los formatos de los ficheros de ejemplo.
+ * - En los programas de prueba se utilizó para implementar la lectura de
+ *   argumentos, informar de los errores por la salida de diagnóstico y
+ *   comparar los resultados con los datos de la práctica.
+ * - En Doxygen se utilizó para revisar la documentación de los métodos y
+ *   distinguir los parámetros de plantilla, documentados con
+ *   @c \@tparam, de los parámetros de función.
+ */

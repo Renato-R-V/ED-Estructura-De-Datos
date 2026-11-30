@@ -1,16 +1,25 @@
+/**
+ * @file usodiccionario.cpp
+ * @brief Programa de prueba del diccionario de claves y significados.
+ * @author Renato Ramirez Vida
+ */
+
 #include <iostream>
 #include "diccionario.h"
 
 
 
-/*Operator<<. Obsérvese el uso de 2 tipos diferentes de iteradores. Uno sobre 
-listas de listas y otro sobre listas
-*/
+/**
+ * @brief Escribe los registros del diccionario y sus significados.
+ * @param os Flujo de salida.
+ * @param D Diccionario que se escribe.
+ * @return Referencia al flujo de salida.
+ */
 ostream & operator<<(ostream & os, const Diccionario<string,string> & D){
 	  
 	  Diccionario<string,string>::const_iterator it;
 	  
-	  for (it=D.cbegin(); it!=D.cend(); ++it){
+	  for (it=D.begin(); it!=D.end(); ++it){
 	  
 		    list<string>::const_iterator it_s;
 		    
@@ -24,15 +33,17 @@ ostream & operator<<(ostream & os, const Diccionario<string,string> & D){
 	  return os;
 }
 
-/*Operator >>. El formato de la entrada es:
-     numero de claves en la primera linea
-     clave-iésima retorno de carro
-     numero de informaciones asociadas en la siguiente linea
-     y en cada linea obviamente la informacion asociada
-*/
+/**
+ * @brief Lee un diccionario de claves y significados.
+ * @details El primer número indica cuántas claves se van a leer. Cada
+ *          registro contiene una clave, el número de significados y una
+ *          línea por significado.
+ * @param is Flujo de entrada.
+ * @param[out] D Diccionario que recibe los registros.
+ * @return Referencia al flujo de entrada.
+ */
 
 istream & operator >>(istream & is,Diccionario<string,string> &D){
-          typename list<data<string, string> >::iterator useless;
 	  int np;
 	  is>>np;
 	  is.ignore();//quitamos \n
@@ -53,14 +64,17 @@ istream & operator >>(istream & is,Diccionario<string,string> &D){
 			      // cout<<"Significado leido "<<s<<endl;
 			      laux.insert(laux.end(),s);
 		    }
-		    Daux.Insertar(clave,laux,useless);		      
+		    Daux.Insertar(clave,laux);
 		    
 	  }
 	  D=Daux;
 	  return is;
 }
 
-/*Recorre la lista de información asociada a una clave y la imprime*/
+/**
+ * @brief Escribe por pantalla un significado por línea.
+ * @param l Lista de significados.
+ */
 void EscribeSigni(const list<string>&l){		 
 	  list<string>::const_iterator it_s;
 	  
@@ -70,10 +84,12 @@ void EscribeSigni(const list<string>&l){
 }	
 
 
-/*Lee un diccioario e imprime datos asociados a una clave. 
-Hay un fichero ejemplo de prueba: data.txt.Para lanzar el programa con ese fichero se escribe: 
-                  ./usodiccionario < data.txt 
-*/
+/**
+ * @brief Lee dos diccionarios y muestra sus operaciones y un intervalo de claves.
+ * @details La entrada contiene los dos diccionarios seguidos de los dos
+ *          límites del intervalo. Véase @c data/data_dicc_listas.txt.
+ * @return Código de salida del programa.
+ */
 int main(){
 	Diccionario<string,string> D1;
 	Diccionario<string,string> D2;
