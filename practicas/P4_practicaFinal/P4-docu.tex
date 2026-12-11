@@ -1,0 +1,115 @@
+% !TEX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage[pass]{geometry}
+\usepackage{pdflscape}
+
+\title{Práctica final de Estructura de Datos\\
+Sistema de gestión de matrículas universitarias}
+\author{Nombres y apellidos del equipo}
+\date{Curso 2026--2027}
+
+\begin{document}
+\maketitle
+
+\section{Objetivo}
+Implementar un sistema en C++ que permita gestionar estudiantes,
+asignaturas y matrículas mediante contenedores de la STL.
+
+\section{Diseño}
+
+Se nos pedia que se cumplieran las siguiente funcionalidades básicas:
+\begin{itemize}
+    \item Añadir/Eliminar Asignatuas/Estudiantes de Sist. de Matriculas
+    \item Listar estudiantes ordenados por ID
+    \item Listar asignaturas existentes
+    \item Consultar matriculaciones de un estudiante.
+\end{itemize}
+
+\newgeometry{margin=18mm}
+\begin{landscape}
+    \thispagestyle{empty}
+    \centering
+    \vspace*{\fill}
+    El UML de la parte obligatoria:\par\medskip
+    \includegraphics[width=\linewidth,trim=0 24bp 0 24bp,clip]{UML2.jpeg}\par
+    \vfill
+    \thepage
+\end{landscape}
+\restoregeometry
+
+\subsection*{Justificacion del diseño:}
+
+\noindent\verb|std::map<std::string, Estudiante> estudiantes;|
+\begin{itemize}
+    \item garantiza que no existan dos estudiantes con el mismo ID
+    \item permite buscar, insertar o borrar una entrada del mapa por su
+        clave en tiempo logarítmico $O(\log N)$.
+        \begin{itemize}
+            \item mantiene elemtos ordenados atendiendo a la clave tipo string (que representara el DNI del estudiante)
+            \item el comparador de los string ya esta definido por la libreria estandar, no hace falta implementarlo
+        \end{itemize}
+    \item el \verb|operator<| de \verb|Estudiante| ya esta implementado porque se usa en otro atributo mas adelante, por lo que podriamos usar set en vez de map, pero hemos preferido map porque:
+        \begin{itemize}
+            \item Búsqueda en el map (más cómoda):\\
+                \verb|auto it = estudiantes.find(idEst);|
+            \item Búsqueda en un set:\\
+                \verb|auto it = estudiantes.find(Estudiante(idEst, ""));|
+            \item En un \verb|set|, el propio estudiante actúa como clave
+                y se accede a él como constante.
+                \begin{itemize}
+                    \item por ejemplo, si ponemos mal el nombre de un estudiante, para corregirlo, 
+                        si usaramos un set, habría que extraer al
+                        estudiante del conjunto y volver a insertarlo con
+                        el nombre actualizado.
+                \end{itemize}
+        \end{itemize}
+\end{itemize}
+
+\noindent\verb|std::set<Asignatura> asignaturas;|
+\begin{itemize}
+    \item garantiza que no existan dos asignaturas con el mismo código.
+    \item el criterio de ordenación de \verb|Asignatura| se define en
+        su \verb|operator<|.
+        \begin{itemize}
+            \item Se compara el atributo \verb|codigo| en orden lexicográfico.
+        \end{itemize}
+\end{itemize}
+
+\newpage
+
+\noindent\verb|std::map<Asignatura, std::set<Estudiante>> matriculas;|
+\begin{itemize}
+    \item Cada asignatura del mapa se asocia a un conjunto de estudiantes
+        inscritos.
+    \item El \verb|std::set| evita que un estudiante aparezca dos veces en
+        la misma asignatura y mantiene a los inscritos ordenados por ID.
+    \item Para obtener los inscritos de una asignatura basta con buscar
+        su código en el mapa.
+    \item Consultar las asignaturas de un estudiante requiere más trabajo.
+        \begin{itemize}
+            \item La clave del mapa de matrículas es la asignatura.
+                \begin{itemize}
+                    \item Se visita cada entrada y se busca al estudiante
+                        en su conjunto de inscritos.
+                \end{itemize}
+        \end{itemize}
+\end{itemize}
+
+\newgeometry{margin=18mm}
+\begin{landscape}
+    \thispagestyle{empty}
+    {\small\noindent\textbf{Nota.} El ejemplo usa árboles AVL. En
+    \texttt{libstdc++}, \texttt{std::map} y \texttt{std::set} se
+    implementan con árboles rojo-negro (\emph{red-black trees}).\par}
+    \centering
+    \vspace*{\fill}
+    \includegraphics[width=\linewidth]{map&set.png}\par
+    \vfill
+    \thepage
+\end{landscape}
+\restoregeometry
+
+\end{document}
