@@ -18,10 +18,13 @@ int main() {
     std::cout << "\nAsignaturas\n";
     sistema.listarAsignaturas();
 
-    // Matricular a los estudiantes y consultar las asignaturas de Ana.
+    // Matricular a los estudiantes y consultar las matrículas.
     sistema.matricularEstudiante("E01", "ED");
     sistema.matricularEstudiante("E01", "MP");
     sistema.matricularEstudiante("E02", "ED");
+
+    std::cout << "\nEstudiantes matriculados en ED\n";
+    sistema.estudiantesPorAsignatura("ED");
 
     std::cout << "\nMatrículas de Ana\n";
     for (const auto& asignatura : sistema.consultarMatriculasEstudiante("E01")) {

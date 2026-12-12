@@ -98,6 +98,23 @@ void SistemaMatriculas::listarAsignaturas() const {
     }
 }
 
+void SistemaMatriculas::estudiantesPorAsignatura(const std::string& codAsig) const {
+    const Asignatura asignatura(codAsig, "");
+    const auto it_grupo = matriculas.find(asignatura);
+    if (it_grupo == matriculas.end() || it_grupo->second.empty()) {
+        if (asignaturas.find(asignatura) == asignaturas.end()) {
+            std::cout << "No existe una asignatura con código " << codAsig << ".\n";
+        } else {
+            std::cout << "No hay estudiantes matriculados en " << codAsig << ".\n";
+        }
+        return;
+    }
+
+    for (const auto& estudiante : it_grupo->second) {
+        std::cout << estudiante.getId() << " - " << estudiante.getNombre() << '\n';
+    }
+}
+
 bool SistemaMatriculas::crearCurso(const std::string& anio) {
     return cursos.emplace(anio, CursoAcademico(anio)).second;
 }

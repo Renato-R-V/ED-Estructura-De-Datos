@@ -91,6 +91,13 @@ class SistemaMatriculas {
         void listarAsignaturas() const;
 
         /**
+         * @brief Muestra los estudiantes matriculados en orden lexicográfico de ID.
+         * @param codAsig Código de la asignatura.
+         * @details Informa si la asignatura no está registrada o carece de matrículas.
+         */
+        void estudiantesPorAsignatura(const std::string& codAsig) const;
+
+        /**
          * @brief Crea un curso académico con el acta vacía.
          * @return `true` si se crea el curso o `false` si el año ya existe.
          */
