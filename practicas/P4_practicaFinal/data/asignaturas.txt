@@ -1,0 +1,5 @@
+# Formato: Codigo;Nombre
+ED;Estructuras de Datos
+MP;Metodología de la Programación
+SO;Sistemas Operativos
+EC;Estructura de Computadores

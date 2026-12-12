@@ -1,0 +1,5 @@
+# Formato: ID_Estudiante;Codigo_Asignatura
+12345678A;ED
+12345678A;MP
+23456789B;ED
+34567890C;SO
