@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <fstream>
 
 SistemaMatriculas::SistemaMatriculas():
     estudiantes(),
@@ -97,7 +98,7 @@ void SistemaMatriculas::listarAsignaturas() const {
     }
 }
 
-std::set<Estudiante> estudiantesPorAsignatura(const std::string& codAsig) const{
+std::set<Estudiante> SistemaMatriculas::estudiantesPorAsignatura(const std::string& codAsig) const{
     const auto it_asig = asignaturas.find(Asignatura(codAsig, ""));
     if (it_asig == asignaturas.end()) {
         throw std::out_of_range("No existe una asignatura con código " + codAsig);
