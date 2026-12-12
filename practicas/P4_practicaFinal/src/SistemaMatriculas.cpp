@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <fstream>
 
 SistemaMatriculas::SistemaMatriculas():
     estudiantes(),
@@ -95,4 +96,64 @@ void SistemaMatriculas::listarAsignaturas() const {
     for (const auto& asignatura : asignaturas) {
         std::cout << asignatura.getCodigo() << " - " << asignatura.getNombre() << '\n';
     }
+}
+
+std::set<Estudiante> SistemaMatriculas::estudiantesPorAsignatura(const std::string& codAsig) const{
+    const auto it_asig = asignaturas.find(Asignatura(codAsig, ""));
+    if (it_asig == asignaturas.end()) {
+        throw std::out_of_range("No existe una asignatura con código " + codAsig);
+    }
+    const auto it_grupo = matriculas.find(*it_asig);
+    if (it_grupo == matriculas.end()) {
+        return std::set<Estudiante>();
+    }
+    return it_grupo->second;
+}
+
+std::size_t SistemaMatriculas::cargarEstudiantes(const std::string& rutaFichero) {
+    std::ifstream f(rutaFichero);
+    if (!f.is_open()) {
+        throw std::runtime_error("No se pudo abrir: " + rutaFichero);
+    }
+
+    std::size_t total = 0;
+    std::string id, nombre;
+    while (std::getline(f, id, ';') && std::getline(f, nombre)) {
+        if (altaEstudiante(id, nombre)) {
+            ++total;
+        }
+    }
+    return total;
+}
+
+std::size_t SistemaMatriculas::cargarAsignaturas(const std::string& rutaFichero) {
+    std::ifstream f(rutaFichero);
+    if (!f.is_open()) {
+        throw std::runtime_error("No se pudo abrir: " + rutaFichero);
+    }
+
+    std::size_t total = 0;
+    std::string codigo, nombre;
+    while (std::getline(f, codigo, ';') && std::getline(f, nombre)) {
+        if (crearAsignatura(codigo, nombre)) {
+            ++total;
+        }
+    }
+    return total;
+}
+
+std::size_t SistemaMatriculas::cargarMatriculas(const std::string& rutaFichero) {
+    std::ifstream f(rutaFichero);
+    if (!f.is_open()) {
+        throw std::runtime_error("No se pudo abrir: " + rutaFichero);
+    }
+
+    std::size_t total = 0;
+    std::string idEst, codAsig;
+    while (std::getline(f, idEst, ';') && std::getline(f, codAsig)) {
+        if (matricularEstudiante(idEst, codAsig)) {
+            ++total;
+        }
+    }
+    return total;
 }

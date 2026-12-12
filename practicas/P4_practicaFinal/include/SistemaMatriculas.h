@@ -87,6 +87,39 @@ class SistemaMatriculas {
 
         /** @brief Muestra en consola las asignaturas en orden lexicográfico de código. */
         void listarAsignaturas() const;
+
+        /**
+         * @brief Consulta los estudiantes matriculados en una asignatura.
+         * @param codAsig Código de la asignatura.
+         * @return Estudiantes ordenados por ID.
+         * @throws std::out_of_range Si la asignatura no está registrada.
+         */
+        std::set<Estudiante> estudiantesPorAsignatura(const std::string& codAsig) const;
+
+        /**
+         * @brief Carga estudiantes desde un fichero de texto (`id;nombre`).
+         * @param rutaFichero Ruta al fichero de estudiantes.
+         * @return Número de estudiantes nuevos cargados.
+         * @throws std::runtime_error Si no se puede abrir el fichero.
+         */
+        std::size_t cargarEstudiantes(const std::string& rutaFichero);
+
+        /**
+         * @brief Carga asignaturas desde un fichero de texto (`codigo;nombre`).
+         * @param rutaFichero Ruta al fichero de asignaturas.
+         * @return Número de asignaturas nuevas cargadas.
+         * @throws std::runtime_error Si no se puede abrir el fichero.
+         */
+        std::size_t cargarAsignaturas(const std::string& rutaFichero);
+
+        /**
+         * @brief Carga matrículas desde un fichero de texto (`idEst;codAsig`).
+         * @param rutaFichero Ruta al fichero de matrículas.
+         * @return Número de matrículas nuevas realizadas.
+         * @throws std::runtime_error Si no se puede abrir el fichero.
+         */
+        std::size_t cargarMatriculas(const std::string& rutaFichero);
 };
+
 
 #endif // SISTEMA_MATRICULAS_H

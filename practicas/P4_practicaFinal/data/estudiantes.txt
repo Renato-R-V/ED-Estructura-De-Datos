@@ -1,0 +1,5 @@
+# Formato: ID;Nombre
+12345678A;Ana García López
+23456789B;Luis Martínez Ruiz
+34567890C;Marta Sánchez Pérez
+45678901D;Carlos Fernández Gómez
