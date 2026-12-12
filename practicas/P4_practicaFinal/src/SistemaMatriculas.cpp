@@ -6,7 +6,8 @@
 SistemaMatriculas::SistemaMatriculas():
     estudiantes(),
     asignaturas(),
-    matriculas() {}
+    matriculas(),
+    cursos() {}
 
 bool SistemaMatriculas::altaEstudiante(const std::string& id, const std::string& nombre) {
     // más rápido que inset para crear a partir de argm del constructor
@@ -95,4 +96,39 @@ void SistemaMatriculas::listarAsignaturas() const {
     for (const auto& asignatura : asignaturas) {
         std::cout << asignatura.getCodigo() << " - " << asignatura.getNombre() << '\n';
     }
+}
+
+bool SistemaMatriculas::crearCurso(const std::string& anio) {
+    return cursos.emplace(anio, CursoAcademico(anio)).second;
+}
+
+bool SistemaMatriculas::calificarEstudiante(const std::string& anio, const std::string& idEst,
+                                           const std::string& codAsig, double nota) {
+    const auto it_curso = cursos.find(anio);
+    const auto it_estudiante = estudiantes.find(idEst);
+    if (it_curso == cursos.end() || it_estudiante == estudiantes.end()
+        || !CursoAcademico::esNotaValida(nota)) {
+        return false;
+    }
+
+    const auto it_grupo = matriculas.find(Asignatura(codAsig, ""));
+    const Estudiante& estudiante = it_estudiante->second;
+    if (it_grupo == matriculas.end() || it_grupo->second.count(estudiante) == 0) {
+        return false;
+    }
+
+    CursoAcademico& curso = it_curso->second;
+    curso.inscribir(estudiante, it_grupo->first);
+    return curso.calificar(estudiante, it_grupo->first, nota);
+}
+
+bool SistemaMatriculas::otorgarMatriculasHonor(const std::string& anio, const std::string& codAsig,
+                                             int k) const {
+    const auto it_curso = cursos.find(anio);
+    if (it_curso == cursos.end()) {
+        return false;
+    }
+
+    it_curso->second.otorgarMatriculasHonor(Asignatura(codAsig, ""), k);
+    return true;
 }

@@ -78,7 +78,7 @@ Se nos pedia que se cumplieran las siguiente funcionalidades básicas:
         \end{itemize}
 \end{itemize}
 
-\newpage
+\newgeometry{margin=18mm}
 
 \noindent\verb|std::map<Asignatura, std::set<Estudiante>> matriculas;|
 \begin{itemize}
@@ -98,18 +98,119 @@ Se nos pedia que se cumplieran las siguiente funcionalidades básicas:
         \end{itemize}
 \end{itemize}
 
+\medskip
+{\small\noindent\textbf{Nota.} El ejemplo usa árboles AVL. En
+\texttt{libstdc++}, \texttt{std::map} y \texttt{std::set} se
+implementan con árboles rojo-negro (\emph{red-black trees}).\par}
+\begin{center}
+    \includegraphics[width=\linewidth]{map&set.png}
+\end{center}
+\restoregeometry
+
 \newgeometry{margin=18mm}
 \begin{landscape}
     \thispagestyle{empty}
-    {\small\noindent\textbf{Nota.} El ejemplo usa árboles AVL. En
-    \texttt{libstdc++}, \texttt{std::map} y \texttt{std::set} se
-    implementan con árboles rojo-negro (\emph{red-black trees}).\par}
     \centering
     \vspace*{\fill}
-    \includegraphics[width=\linewidth]{map&set.png}\par
+    UML de la parte Opcional\par\medskip
+    \includegraphics[width=\linewidth]{UML3.jpeg}\par
     \vfill
     \thepage
 \end{landscape}
+\restoregeometry
+
+\section{Parte opcional}
+
+Hemos decidido crear un sistema de matrículas de honor.
+
+\noindent\verb|SistemaMatriculas| gestiona las matrículas activas.
+\begin{itemize}
+    \item Al calificar, comprueba que el alumno esté matriculado y guarda
+        la nota en el \verb|CursoAcademico| del año indicado.
+    \item Al pedir las matrículas de honor, busca ese curso en \verb|cursos|
+        y le pasa la asignatura y el límite de matrículas.
+\end{itemize}
+
+\noindent Elección de\\
+\verb|std::map<Estudiante, std::map<Asignatura, double>> actas;|
+
+\medskip
+\noindent Encaja con \verb|calificar|.
+\begin{itemize}
+    \item Primero se busca al estudiante.
+        \begin{itemize}
+            \item Luego, su asignatura para actualizar la nota.
+        \end{itemize}
+\end{itemize}
+
+\noindent\verb|actas| representa una relación estudiante $\rightarrow$
+asignaturas $\rightarrow$ nota.
+\begin{itemize}
+    \item Es el mejor diseño para recorrer todos los estudiantes, ya que consultar todas las notas de un estudiante es directo.
+    \item Comparar las notas de una asignatura requiere más trabajo. Recorres todos los expedientes y buscas la asignatura en cada uno.
+\end{itemize}
+
+\noindent\verb|otorgarMatriculasHonor|
+\begin{itemize}
+    \item Muestra hasta \verb|limite| estudiantes con las mejores notas de
+        una asignatura en ese curso. Solo participan quienes tienen nota
+        registrada.
+    \item Ordena de mayor a menor nota. Si hay empate, prioriza el ID menor.
+\end{itemize}
+
+\noindent\verb|Candidato|
+\begin{itemize}
+    \item La clase local usada para resolver \verb|otorgarMatriculasHonor|.
+    \item Agrupa la nota de esa asignatura y un puntero al estudiante del acta.
+    \item El puntero permite consultar el ID y el nombre del estudiante original.
+\end{itemize}
+
+\newgeometry{margin=18mm}
+
+\noindent La \verb|priority_queue| de \verb|CursoAcademico.cpp| con APO-MAX
+\begin{itemize}
+    \item \verb|top()| consulta al mejor candidato disponible.
+    \item \verb|pop()| lo retira.
+\end{itemize}
+
+\noindent Se repite hasta mostrar el numero de ganadores (correspondiente al nº de matriculas de honor) o vaciar la cola.
+
+\begin{center}
+    \includegraphics[width=\linewidth]{APO-MAX.jpeg}
+\end{center}
+
+\begin{itemize}
+    \item Razones por las que \verb|priority_queue| es el mejor diseño
+        \begin{itemize}
+            \item La operación central es sacar al mejor candidato repetidamente.
+                \begin{itemize}
+                    \item \verb|top()| lo consulta en $O(1)$.
+                    \item \verb|pop()| lo retira en $O(\log n)$.
+                \end{itemize}
+        \end{itemize}
+    \item Por qué usar \verb|priority_queue| es mejor en este caso que usar un \verb|set|
+        \begin{itemize}
+            \item Basta con tener el máximo accesible.
+                \begin{itemize}
+                    \item Un \verb|set| mantendría todos ordenados. Eso no nos interesa.
+                \end{itemize}
+            \item Tampoco hacer borrados concretos (p.\ ej., un estudiante
+                se copia y hay que quitarlo de candidato) es algo que se
+                prevé que ocurra muy frecuentemente.
+            \item Como \verb|priority_queue| es un adaptador de contenedor
+                (en este caso, \verb|vector| con memoria contigua),
+                organizándolo en un montículo/\emph{heap}, hará menos
+                asignaciones de memoria que haría si fuera un \verb|set|
+                (porque \verb|set| va por nodos, con memoria dispersa).
+        \end{itemize}
+
+\end{itemize}
+
+\newpage
+\begin{center}
+    \includegraphics[width=\linewidth]{pop.jpeg}\par\medskip
+    \includegraphics[width=\linewidth]{push.jpeg}
+\end{center}
 \restoregeometry
 
 \end{document}

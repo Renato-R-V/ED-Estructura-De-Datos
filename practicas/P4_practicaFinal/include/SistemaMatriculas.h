@@ -10,6 +10,7 @@
 #include <string>
 
 #include "Asignatura.h"
+#include "CursoAcademico.h"
 #include "Estudiante.h"
 
 /**
@@ -22,6 +23,7 @@ class SistemaMatriculas {
         std::map<std::string, Estudiante> estudiantes;
         std::set<Asignatura> asignaturas;
         std::map<Asignatura, std::set<Estudiante>> matriculas;
+        std::map<std::string, CursoAcademico> cursos;
     public:
         /** @brief Inicializa un sistema vacío. */
         SistemaMatriculas();
@@ -87,6 +89,26 @@ class SistemaMatriculas {
 
         /** @brief Muestra en consola las asignaturas en orden lexicográfico de código. */
         void listarAsignaturas() const;
+
+        /**
+         * @brief Crea un curso académico con el acta vacía.
+         * @return `true` si se crea el curso o `false` si el año ya existe.
+         */
+        bool crearCurso(const std::string& anio);
+
+        /**
+         * @brief Registra una nota en el acta del curso indicado.
+         * @return `true` si se guarda la nota o `false` si falta el curso,
+         *         la matrícula activa o la nota está fuera de [0, 10].
+         */
+        bool calificarEstudiante(const std::string& anio, const std::string& idEst,
+                                 const std::string& codAsig, double nota);
+
+        /**
+         * @brief Muestra las matrículas de honor de una asignatura en el curso indicado.
+         * @return `true` si el curso existe o `false` si no está registrado.
+         */
+        bool otorgarMatriculasHonor(const std::string& anio, const std::string& codAsig, int k) const;
 };
 
 #endif // SISTEMA_MATRICULAS_H
