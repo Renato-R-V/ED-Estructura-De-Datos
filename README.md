@@ -43,23 +43,15 @@ Implementamos en C++ un sistema de gestión de matrículas universitarias. El pr
 
 </details>
 
-### Compilar y ejecutar el ejemplo
+### Compilar y ejecutar la práctica
 
 Desde la raíz del repositorio, con un compilador compatible con C++11.
 
 ```bash
 cd practicas/P4_practicaFinal
-g++ -std=c++11 -Wall -Wextra -pedantic -Iinclude src/*.cpp -o matriculas
-./matriculas
+make
 ```
 
-El programa registra a Ana y Luis, muestra sus matrículas, crea el curso `2026-27`, registra las notas en Estructuras de Datos y solicita una matrícula de honor. Al final demuestra la desmatriculación y las bajas. [Código del ejemplo](practicas/P4_practicaFinal/src/main.cpp)
+`./main` ejecuta la demostración con Ana y Luis. `./menuInteractivo` abre el menú de consola.
 
-```text
-Estudiantes matriculados en ED
-E01 - Ana
-E02 - Luis
-
-Matrícula de honor de ED en 2026-27
-E02 - Luis - 9.8
-```
+Las opciones `11` y `12` cargan estudiantes y asignaturas. Pulsa Intro al pedir la ruta para usar `datos/estudiantes.txt` o `datos/asignaturas.txt` desde el directorio de la práctica. También puedes indicar la ruta de otro fichero con una fila `clave,nombre` por registro. Usa las opciones `7` y `8` para ver qué registros se han cargado. [Código del menú](practicas/P4_practicaFinal/src/MenuInteractivo.cpp)

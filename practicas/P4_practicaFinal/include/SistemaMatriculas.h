@@ -16,14 +16,15 @@
 /**
  * @brief Gestiona los estudiantes, las asignaturas y sus matrículas.
  * @invariant Cada clave del mapa de estudiantes coincide con el ID del estudiante.
- * @invariant Toda matrícula corresponde a un estudiante y una asignatura registrados.
+ * @invariant Toda matrícula activa corresponde a un estudiante y una asignatura registrados.
  */
 class SistemaMatriculas {
     private:
-        std::map<std::string, Estudiante> estudiantes;
-        std::set<Asignatura> asignaturas;
+        std::map<std::string, Estudiante> estudiantes; ///< Registro de estudiantes por ID.
+        std::set<Asignatura> asignaturas; ///< Catálogo ordenado por código.
+        /// Matrículas activas agrupadas por asignatura.
         std::map<Asignatura, std::set<Estudiante>> matriculas;
-        std::map<std::string, CursoAcademico> cursos;
+        std::map<std::string, CursoAcademico> cursos; ///< Cursos y sus actas por identificador.
     public:
         /** @brief Inicializa un sistema vacío. */
         SistemaMatriculas();
@@ -37,7 +38,7 @@ class SistemaMatriculas {
         bool altaEstudiante(const std::string& id, const std::string& nombre);
 
         /**
-         * @brief Elimina un estudiante y todas sus matrículas.
+         * @brief Elimina un estudiante y todas sus matrículas activas.
          * @param id Identificador del estudiante.
          * @return `true` si se elimina el estudiante, `false` si el ID no existe.
          */
@@ -52,7 +53,7 @@ class SistemaMatriculas {
         bool crearAsignatura(const std::string& codigo, const std::string& nombre);
 
         /**
-         * @brief Elimina una asignatura y todas las matrículas asociadas.
+         * @brief Elimina una asignatura y todas sus matrículas activas.
          * @param codigo Código de la asignatura.
          * @return `true` si se elimina la asignatura, `false` si el código no existe.
          */
@@ -99,12 +100,17 @@ class SistemaMatriculas {
 
         /**
          * @brief Crea un curso académico con el acta vacía.
+         * @param anio Identificador del curso académico, por ejemplo, `2026-27`.
          * @return `true` si se crea el curso o `false` si el año ya existe.
          */
         bool crearCurso(const std::string& anio);
 
         /**
          * @brief Registra una nota en el acta del curso indicado.
+         * @param anio Identificador del curso académico.
+         * @param idEst Identificador del estudiante.
+         * @param codAsig Código de la asignatura.
+         * @param nota Nota que se quiere registrar.
          * @return `true` si se guarda la nota o `false` si falta el curso,
          *         la matrícula activa o la nota está fuera de [0, 10].
          */
@@ -113,7 +119,11 @@ class SistemaMatriculas {
 
         /**
          * @brief Muestra las matrículas de honor de una asignatura en el curso indicado.
+         * @param anio Identificador del curso académico.
+         * @param codAsig Código de la asignatura.
+         * @param k Número máximo de estudiantes que se muestran.
          * @return `true` si el curso existe o `false` si no está registrado.
+         * @see CursoAcademico::otorgarMatriculasHonor
          */
         bool otorgarMatriculasHonor(const std::string& anio, const std::string& codAsig, int k) const;
 };

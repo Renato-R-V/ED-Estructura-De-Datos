@@ -8,7 +8,7 @@
 
 \title{Práctica final de Estructura de Datos\\
 Sistema de gestión de matrículas universitarias}
-\author{Nombres y apellidos del equipo}
+\author{Renato Ramírez Vida - UGR - Estructura de Datos}
 \date{Curso 2026--2027}
 
 \begin{document}
@@ -40,7 +40,15 @@ Se nos pedia que se cumplieran las siguiente funcionalidades básicas:
 \end{landscape}
 \restoregeometry
 
-\subsection*{Justificacion del diseño:}
+\subsection*{Justificación del diseño}
+
+\noindent\textbf{Los contenedores \texttt{map} y \texttt{set} son interesantes
+para este tipo de datos, que cambian con frecuencia y deben mantenerse
+ordenados en todo momento.}
+\begin{itemize}
+    \item Buscar, insertar o borrar por clave cuesta $O(\log n)$.
+    \item Recorrer todos los elementos en orden cuesta $O(n)$.
+\end{itemize}
 
 \noindent\verb|std::map<std::string, Estudiante> estudiantes;|
 \begin{itemize}
@@ -71,6 +79,8 @@ Se nos pedia que se cumplieran las siguiente funcionalidades básicas:
 \noindent\verb|std::set<Asignatura> asignaturas;|
 \begin{itemize}
     \item garantiza que no existan dos asignaturas con el mismo código.
+    \item Permite buscar, insertar o borrar una asignatura por su código
+        en tiempo logarítmico $O(\log N)$, donde $N$ es el número de asignaturas.
     \item el criterio de ordenación de \verb|Asignatura| se define en
         su \verb|operator<|.
         \begin{itemize}
@@ -86,8 +96,10 @@ Se nos pedia que se cumplieran las siguiente funcionalidades básicas:
         inscritos.
     \item El \verb|std::set| evita que un estudiante aparezca dos veces en
         la misma asignatura y mantiene a los inscritos ordenados por ID.
-    \item Para obtener los inscritos de una asignatura basta con buscar
-        su código en el mapa.
+    \item Buscar un grupo por el código de la asignatura o crear un grupo
+        vacío cuesta $O(\log N)$, donde $N$ es el número de grupos del mapa.
+        Una vez localizado el grupo, buscar, insertar o borrar a un estudiante
+        por su ID cuesta $O(\log M)$, donde $M$ es el número de inscritos en ese grupo.
     \item Consultar las asignaturas de un estudiante requiere más trabajo.
         \begin{itemize}
             \item La clave del mapa de matrículas es la asignatura.

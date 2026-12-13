@@ -1,0 +1,228 @@
+% !TEX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage[pass]{geometry}
+\usepackage{pdflscape}
+
+\title{Práctica final de Estructura de Datos\\
+Sistema de gestión de matrículas universitarias}
+\author{Renato Ramírez Vida - UGR - Estructura de Datos}
+\date{Curso 2026--2027}
+
+\begin{document}
+\maketitle
+
+\section{Objetivo}
+Implementar un sistema en C++ que permita gestionar estudiantes,
+asignaturas y matrículas mediante contenedores de la STL.
+
+\section{Diseño}
+
+Se nos pedia que se cumplieran las siguiente funcionalidades básicas:
+\begin{itemize}
+    \item Añadir/Eliminar Asignatuas/Estudiantes de Sist. de Matriculas
+    \item Listar estudiantes ordenados por ID
+    \item Listar asignaturas existentes
+    \item Consultar matriculaciones de un estudiante.
+\end{itemize}
+
+\newgeometry{margin=18mm}
+\begin{landscape}
+    \thispagestyle{empty}
+    \centering
+    \vspace*{\fill}
+    El UML de la parte obligatoria:\par\medskip
+    \includegraphics[width=\linewidth,trim=0 24bp 0 24bp,clip]{UML2.jpeg}\par
+    \vfill
+    \thepage
+\end{landscape}
+\restoregeometry
+
+\subsection*{Justificación del diseño}
+
+\noindent\textbf{Los contenedores \texttt{map} y \texttt{set} son interesantes
+para este tipo de datos, que cambian con frecuencia y deben mantenerse
+ordenados en todo momento.}
+\begin{itemize}
+    \item Buscar, insertar o borrar por clave cuesta $O(\log n)$.
+    \item Recorrer todos los elementos en orden cuesta $O(n)$.
+\end{itemize}
+
+\noindent\verb|std::map<std::string, Estudiante> estudiantes;|
+\begin{itemize}
+    \item garantiza que no existan dos estudiantes con el mismo ID
+    \item permite buscar, insertar o borrar una entrada del mapa por su
+        clave en tiempo logarítmico $O(\log N)$.
+        \begin{itemize}
+            \item mantiene elemtos ordenados atendiendo a la clave tipo string (que representara el DNI del estudiante)
+            \item el comparador de los string ya esta definido por la libreria estandar, no hace falta implementarlo
+        \end{itemize}
+    \item el \verb|operator<| de \verb|Estudiante| ya esta implementado porque se usa en otro atributo mas adelante, por lo que podriamos usar set en vez de map, pero hemos preferido map porque:
+        \begin{itemize}
+            \item Búsqueda en el map (más cómoda):\\
+                \verb|auto it = estudiantes.find(idEst);|
+            \item Búsqueda en un set:\\
+                \verb|auto it = estudiantes.find(Estudiante(idEst, ""));|
+            \item En un \verb|set|, el propio estudiante actúa como clave
+                y se accede a él como constante.
+                \begin{itemize}
+                    \item por ejemplo, si ponemos mal el nombre de un estudiante, para corregirlo, 
+                        si usaramos un set, habría que extraer al
+                        estudiante del conjunto y volver a insertarlo con
+                        el nombre actualizado.
+                \end{itemize}
+        \end{itemize}
+\end{itemize}
+
+\noindent\verb|std::set<Asignatura> asignaturas;|
+\begin{itemize}
+    \item garantiza que no existan dos asignaturas con el mismo código.
+    \item Permite buscar, insertar o borrar una asignatura por su código
+        en tiempo logarítmico $O(\log N)$, donde $N$ es el número de asignaturas.
+    \item el criterio de ordenación de \verb|Asignatura| se define en
+        su \verb|operator<|.
+        \begin{itemize}
+            \item Se compara el atributo \verb|codigo| en orden lexicográfico.
+        \end{itemize}
+\end{itemize}
+
+\newgeometry{margin=18mm}
+
+\noindent\verb|std::map<Asignatura, std::set<Estudiante>> matriculas;|
+\begin{itemize}
+    \item Cada asignatura del mapa se asocia a un conjunto de estudiantes
+        inscritos.
+    \item El \verb|std::set| evita que un estudiante aparezca dos veces en
+        la misma asignatura y mantiene a los inscritos ordenados por ID.
+    \item Buscar un grupo por el código de la asignatura o crear un grupo
+        vacío cuesta $O(\log N)$, donde $N$ es el número de grupos del mapa.
+        Una vez localizado el grupo, buscar, insertar o borrar a un estudiante
+        por su ID cuesta $O(\log M)$, donde $M$ es el número de inscritos en ese grupo.
+    \item Consultar las asignaturas de un estudiante requiere más trabajo.
+        \begin{itemize}
+            \item La clave del mapa de matrículas es la asignatura.
+                \begin{itemize}
+                    \item Se visita cada entrada y se busca al estudiante
+                        en su conjunto de inscritos.
+                \end{itemize}
+        \end{itemize}
+\end{itemize}
+
+\medskip
+{\small\noindent\textbf{Nota.} El ejemplo usa árboles AVL. En
+\texttt{libstdc++}, \texttt{std::map} y \texttt{std::set} se
+implementan con árboles rojo-negro (\emph{red-black trees}).\par}
+\begin{center}
+    \includegraphics[width=\linewidth]{map&set.png}
+\end{center}
+\restoregeometry
+
+\newgeometry{margin=18mm}
+\begin{landscape}
+    \thispagestyle{empty}
+    \centering
+    \vspace*{\fill}
+    UML de la parte Opcional\par\medskip
+    \includegraphics[width=\linewidth]{UML3.jpeg}\par
+    \vfill
+    \thepage
+\end{landscape}
+\restoregeometry
+
+\section{Parte opcional}
+
+Hemos decidido crear un sistema de matrículas de honor.
+
+\noindent\verb|SistemaMatriculas| gestiona las matrículas activas.
+\begin{itemize}
+    \item Al calificar, comprueba que el alumno esté matriculado y guarda
+        la nota en el \verb|CursoAcademico| del año indicado.
+    \item Al pedir las matrículas de honor, busca ese curso en \verb|cursos|
+        y le pasa la asignatura y el límite de matrículas.
+\end{itemize}
+
+\noindent Elección de\\
+\verb|std::map<Estudiante, std::map<Asignatura, double>> actas;|
+
+\medskip
+\noindent Encaja con \verb|calificar|.
+\begin{itemize}
+    \item Primero se busca al estudiante.
+        \begin{itemize}
+            \item Luego, su asignatura para actualizar la nota.
+        \end{itemize}
+\end{itemize}
+
+\noindent\verb|actas| representa una relación estudiante $\rightarrow$
+asignaturas $\rightarrow$ nota.
+\begin{itemize}
+    \item Es el mejor diseño para recorrer todos los estudiantes, ya que consultar todas las notas de un estudiante es directo.
+    \item Comparar las notas de una asignatura requiere más trabajo. Recorres todos los expedientes y buscas la asignatura en cada uno.
+\end{itemize}
+
+\noindent\verb|otorgarMatriculasHonor|
+\begin{itemize}
+    \item Muestra hasta \verb|limite| estudiantes con las mejores notas de
+        una asignatura en ese curso. Solo participan quienes tienen nota
+        registrada.
+    \item Ordena de mayor a menor nota. Si hay empate, prioriza el ID menor.
+\end{itemize}
+
+\noindent\verb|Candidato|
+\begin{itemize}
+    \item La clase local usada para resolver \verb|otorgarMatriculasHonor|.
+    \item Agrupa la nota de esa asignatura y un puntero al estudiante del acta.
+    \item El puntero permite consultar el ID y el nombre del estudiante original.
+\end{itemize}
+
+\newgeometry{margin=18mm}
+
+\noindent La \verb|priority_queue| de \verb|CursoAcademico.cpp| con APO-MAX
+\begin{itemize}
+    \item \verb|top()| consulta al mejor candidato disponible.
+    \item \verb|pop()| lo retira.
+\end{itemize}
+
+\noindent Se repite hasta mostrar el numero de ganadores (correspondiente al nº de matriculas de honor) o vaciar la cola.
+
+\begin{center}
+    \includegraphics[width=\linewidth]{APO-MAX.jpeg}
+\end{center}
+
+\begin{itemize}
+    \item Razones por las que \verb|priority_queue| es el mejor diseño
+        \begin{itemize}
+            \item La operación central es sacar al mejor candidato repetidamente.
+                \begin{itemize}
+                    \item \verb|top()| lo consulta en $O(1)$.
+                    \item \verb|pop()| lo retira en $O(\log n)$.
+                \end{itemize}
+        \end{itemize}
+    \item Por qué usar \verb|priority_queue| es mejor en este caso que usar un \verb|set|
+        \begin{itemize}
+            \item Basta con tener el máximo accesible.
+                \begin{itemize}
+                    \item Un \verb|set| mantendría todos ordenados. Eso no nos interesa.
+                \end{itemize}
+            \item Tampoco hacer borrados concretos (p.\ ej., un estudiante
+                se copia y hay que quitarlo de candidato) es algo que se
+                prevé que ocurra muy frecuentemente.
+            \item Como \verb|priority_queue| es un adaptador de contenedor
+                (en este caso, \verb|vector| con memoria contigua),
+                organizándolo en un montículo/\emph{heap}, hará menos
+                asignaciones de memoria que haría si fuera un \verb|set|
+                (porque \verb|set| va por nodos, con memoria dispersa).
+        \end{itemize}
+
+\end{itemize}
+
+\newpage
+\begin{center}
+    \includegraphics[width=\linewidth]{pop.jpeg}\par\medskip
+    \includegraphics[width=\linewidth]{push.jpeg}
+\end{center}
+\restoregeometry
+
+\end{document}
