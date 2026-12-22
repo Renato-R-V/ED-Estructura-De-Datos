@@ -35,6 +35,11 @@ int main() {
     sistema.crearCurso(curso);
     sistema.calificarEstudiante(curso, "E01", "ED", 9.5);
     sistema.calificarEstudiante(curso, "E02", "ED", 9.8);
+    /*
+    calificarEstudiante(...)
+        └── curso.inscribir(...)
+            └── curso.calificar(...)
+    */
 
     std::cout << "\nMatrícula de honor de ED en " << curso << '\n';
     sistema.otorgarMatriculasHonor(curso, "ED", 1);
