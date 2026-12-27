@@ -20,23 +20,23 @@ Si entrada = {3,1,4,1,4,1,1} y k = 1, entonces entrada = {3,1,1,1,1,4,4}.
 
 using namespace std;
 
-// cada vez que queramos REORGANIZAR LISTA (sin usar aux)
-// usar find + splice(de la misma lista)
+void agruparTodosLosK(std::list<int>& L, int k) {
+    
+    auto pos = std::find(L.begin(), L.end(), k);
 
-void agruparTodosLosK(list<int>& L, int k){
-    auto it1erk = find(L.begin(), L.end(), k);
-    auto p = it1erk;
+    while (pos != L.end() && *pos == k) {
+        ++pos;
+    }
 
-    if(it1erk != L.end()) p++;
-
-    while(p!=L.end()){
-        p = find(p, L.end(), k); 
-        // si no encuentra nada señala a L.end
-        if( p != L.end()){
-            L.splice(it1erk, L, p++);
+    for (auto it = pos; it != L.end();) {
+        auto actual = it++;
+        if (*actual == k) {
+            L.splice(pos, L, actual);
         }
     }
 }
+
+
 
 int main() {
     list<int> entrada1{1, 3, 4, 1, 4};

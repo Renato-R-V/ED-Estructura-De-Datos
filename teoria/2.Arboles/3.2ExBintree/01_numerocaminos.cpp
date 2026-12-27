@@ -14,7 +14,37 @@ En el ejemplo del PDF, desde n = 5 y para k = 15 hay dos caminos:
 #include "fic-bintree/bintree.h"
 
 
-int numerocaminos(int k, bintree<int>::node n)
+int numerocaminos(int k_objetivo, int k_camino, bintree<int>::node n){
+    // empieza en el nodo n
+    // cada camino es hacia abajo de ese nodo n HASTA el final
+        // no se frena cuando llega a k, sino cuando llega hasta abajo
+
+    /*
+    la clase iterador esta hecha para comparar valores de los nodos
+    no los nodos, por lo que no nos sirve
+    */
+
+    int contador = 0;
+    k_camino = *(n) + k_camino;
+    
+    //------------------------------------
+    // se evalua si estamos al final
+    if( n.left().null() && n.right().null() ){
+        if( k_camino == k_objetivo){
+            contador++;
+        }
+    }
+    //-------------------------------------
+    // continuar sumando (de abajo a arriba)
+    if( !n.left().null() ){
+        contador += numerocaminos(k_objetivo, k_camino, n.left());
+    }
+    if( !n.right().null() ){
+        contador += numerocaminos(k_objetivo, k_camino, n.right());
+    }
+
+    return contador;
+};
 
 
 
@@ -30,7 +60,44 @@ int main() {
 
     // Salida esperada al ejecutar: 2
     // Los caminos son 5 → 4 → 6 y 5 → 8 → 2.
-    const int resultado = numerocaminos(15, raiz);
+    const int resultado = numerocaminos(15, 0, raiz);
     std::cout << resultado << '\n';
     return resultado == 2 ? 0 : 1;
 }
+
+// OTRA FORMA INTERESANTE SIN RECURSIVIDAD
+// la idea de usar stack es para no tener que usar parent para volver
+
+// int numerocaminos_iterativo(int k, int k_camino, bintree<int>::node n) {
+//     if (n.null()) {
+//         return 0;
+//     }
+
+//     std::stack<std::pair<bintree<int>::node, int>> pendientes;
+//     pendientes.emplace(n, k_camino);
+//     int contador = 0;
+
+//     while (!pendientes.empty()) {
+//         const auto entrada = pendientes.top();
+//         pendientes.pop();
+
+//         const auto nodo = entrada.first;
+//         const int suma = entrada.second + *nodo;
+//         const auto izquierdo = nodo.left();
+//         const auto derecho = nodo.right();
+
+//         if (izquierdo.null() && derecho.null() && suma == k) {
+//             ++contador;
+//         }
+
+//         if (!derecho.null()) {
+//             pendientes.emplace(derecho, suma);
+//         }
+
+//         if (!izquierdo.null()) {
+//             pendientes.emplace(izquierdo, suma);
+//         }
+//     }
+
+//     return contador;
+// }

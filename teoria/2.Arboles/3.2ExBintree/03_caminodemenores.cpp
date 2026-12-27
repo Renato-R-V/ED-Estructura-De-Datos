@@ -8,9 +8,28 @@ sea mínima. Incluir la raíz y la hoja en la lista. No usar iteradores.
 
 #include <iostream>
 #include <list>
+#include <stack>
+#include <utility>
+#include <limits>
 #include "fic-bintree/bintree.h"
 
-std::list<int> caminodemenores(const bintree<int>& A);
+pair<int, list<int>> caminomen_nodo(bintree<int>::node n){
+    if( n.null() ){
+        return pair<int, list<int>>(
+            numeric_limits<int>::max(),
+            list<int>()
+        );
+    } else if ( n.left().null() && n.right().null()){
+        return pair<int, list<int>>(
+            *n,
+            list<int>(1, *n)
+        ); 
+    }
+}
+
+std::list<int> caminodemenores(const bintree<int>& A){
+    
+};
 
 int main() {
     bintree<int> arbol(1);

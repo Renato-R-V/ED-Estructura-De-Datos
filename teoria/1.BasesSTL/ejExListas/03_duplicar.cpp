@@ -20,7 +20,16 @@ lista_final = {5,4,2,3,3,2,4,5}.
 
 using namespace std;
 
-void duplicar(const list<int>& lista_inicial, list<int>& lista_final);
+void duplicar(const list<int>& lista_inicial, list<int>& lista_final){
+    list<int> aux(lista_inicial);
+    aux.reverse(); // se haria con push_back recorrido orden inverso
+    auto it2 = lista_inicial.begin();
+    for(auto it1 = aux.begin(); it1 != aux.end(); ++it1){
+        aux.insert(it1, *it2);
+        ++it2;
+    }
+    lista_final = aux;
+};
 
 int main() {
     const list<int> entrada{5, 2, 3, 4};

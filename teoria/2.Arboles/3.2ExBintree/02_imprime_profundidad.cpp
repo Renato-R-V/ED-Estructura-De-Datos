@@ -11,10 +11,37 @@ Los nodos que tengan la misma profundidad pueden salir en cualquier orden.
 #include <regex>
 #include <sstream>
 #include <string>
-#include <vector>
+#include <stack>
 #include "fic-bintree/bintree.h"
 
-void ImprimeProfundidad(bintree<int>& ab);
+void ImprimeProfundidad(bintree<int>& ab){
+    // pila_rastear_nodos_por_nv
+    std::stack<bintree<int>::node> pila;
+    // cola_salida_valores
+    std::queue<int> cola;
+
+    pila.push(ab.root());
+
+    while(!pila.empty()){
+
+        bintree<int>::node nodo_entrada = pila.top();
+        cola.push(*(nodo_entrada));
+
+        pila.pop();
+
+        if(!nodo_entrada.left().null()){
+            pila.push(nodo_entrada.left());
+        }
+        if(!nodo_entrada.right().null()){
+            pila.push(nodo_entrada.right());
+        }
+    }
+
+    while (!cola.empty()){
+        std::cout << cola.front() << ' ';
+        cola.pop();
+    }
+};
 
 int main() {
     bintree<int> arbol(5);
