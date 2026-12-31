@@ -10,7 +10,9 @@ el orden es no decreciente: dos etiquetas consecutivas pueden coincidir.
 #include <iostream>
 #include "fic-bintree/bintree.h"
 
-bool camino_ordenado(bintree<int>::node n, bintree<int>& A);
+bool camino_ordenado(bintree<int>::node n, bintree<int>& A){
+    
+};
 
 int main() {
     bintree<int> primero(3);

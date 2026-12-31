@@ -18,11 +18,17 @@ el resultado es: {2,3,3}.
 */
 
 #include <iostream>
+#include <algorithm>
+#include <iterator>
 #include <list>
 
 using namespace std;
 
-list<int> multi_interseccion(list<int> L1, list<int> L2);
+list<int> multi_interseccion(list<int> L1, list<int> L2){
+    list<int> sol;
+    set_intersection(L1.begin(), L1.end(), L2.begin(), L2.end(), back_inserter(sol));
+    return sol;
+};
 
 int main() {
     const list<int> L1{2, 2, 3, 3};

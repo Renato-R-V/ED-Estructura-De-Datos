@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := ayuda
 .SUFFIXES:
 
-CXXFLAGS ?= -std=c++11
+CXXFLAGS ?= -std=c++20
 BUILD_DIR ?= build
 
 ejercicios := $(basename $(sort $(wildcard [0-9][0-9]_*.cpp)))

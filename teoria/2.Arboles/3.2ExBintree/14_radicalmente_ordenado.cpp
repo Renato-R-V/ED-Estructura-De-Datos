@@ -9,9 +9,48 @@ a derecha. Devolver false si falla alguna de las condiciones.
 */
 
 #include <iostream>
+#include <queue>
+#include <algorithm>
 #include "fic-bintree/bintree.h"
+using namespace std;
+using node = bintree<int>::node;
 
-bool radicalmente_ordenado(bintree<int>& A);
+bool radicalmente_ordenado(bintree<int>& A){
+    queue<node> cola;
+    vector<int> vals;
+    cola.push(A.root());
+    vals.push_back(*A.root());
+    bool CondFinHomogeneo = false;
+    while(!cola.empty()){
+        node actual = cola.front();
+        cola.pop();
+
+        node izq = actual.left();
+        node drc = actual.right();
+        
+        if(!izq.null()) {
+            cola.push(izq);
+            vals.push_back(*izq);
+        }
+        if(!drc.null()) {
+            cola.push(drc);
+            vals.push_back(*drc);
+        }
+
+        // condicion geometrica
+        if( !drc.null() && izq.null()) return false;
+        if( (!drc.null() || !izq.null())) {
+            CondFinHomogeneo =  true;
+        }
+        if(CondFinHomogeneo){
+            if( (!drc.null() || !izq.null())) return false;
+        }
+    }
+    //condicion aritmetica
+    return is_sorted(vals.begin(), vals.end());
+
+};
+
 
 int main() {
     bintree<int> primero(2);

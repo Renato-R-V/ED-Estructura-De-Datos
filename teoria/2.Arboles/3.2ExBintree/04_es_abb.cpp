@@ -10,7 +10,27 @@ han de ser menores y las del derecho, mayores.
 #include <iostream>
 #include "fic-bintree/bintree.h"
 
-bool esABB(bintree<int>& A);
+bool esABB(bintree<int>& A){
+    bintree<int>::node un_n = A.root();
+    while( !un_n.right().null() || !un_n.left().null()){
+
+        if(!un_n.right().null()){
+            if(*un_n > *un_n.right()) return false;
+            
+            bintree<int> aux;
+            aux.assign_subtree( A, un_n.right() ); // A.prune_right(un_n, aux);
+            if( !esABB(aux) ) return false;
+        }
+        
+        if(!un_n.left().null()){
+            if(*un_n < *un_n.left()) return false;
+            un_n = un_n.left();
+        }else {
+            break;
+        }
+    }
+    return true;
+};
 
 int main() {
     bintree<int> incorrecto(10);

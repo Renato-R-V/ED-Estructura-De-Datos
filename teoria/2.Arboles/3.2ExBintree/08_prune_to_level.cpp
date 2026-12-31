@@ -8,9 +8,54 @@ las etiquetas de su subárbol original, incluida la del propio nodo.
 */
 
 #include <iostream>
+#include <queue>
 #include "fic-bintree/bintree.h"
 
-void prune_to_level(bintree<int>& A, int level);
+using namespace std;
+using node = bintree<int>::node;
+
+int sumar_rama(bintree<int>& subarbol){
+    int suma = 0;
+    for (auto it = subarbol.begin_preorder();
+        it != subarbol.end_preorder(); ++it) {
+        suma += *it;
+    }
+    return suma;
+}
+
+void prune_to_level(bintree<int>& A, int level){
+    if (A.empty()) return;
+    
+    queue<node> nv_actual, nv_hijos;
+    nv_actual.push(A.root());
+    int i = 0;
+    while(!nv_actual.empty()){
+        node nodo_actual = nv_actual.front();
+        nv_actual.pop();
+        
+        if(i==level){
+            bintree<int> aux;
+            if(!nodo_actual.left().null()) {
+                A.prune_left(nodo_actual, aux);
+                *nodo_actual += sumar_rama(aux);
+            }
+            if(!nodo_actual.right().null()) { 
+                A.prune_right(nodo_actual, aux);
+                *nodo_actual += sumar_rama(aux);
+            }
+        }
+
+        if(!nodo_actual.left().null()) nv_hijos.push(nodo_actual.left());
+        if(!nodo_actual.right().null()) nv_hijos.push(nodo_actual.right());
+
+
+        if(nv_actual.empty()){
+            nv_actual.swap(nv_hijos);
+        }
+    }
+
+};
+
 
 int main() {
     bintree<int> arbol(10);

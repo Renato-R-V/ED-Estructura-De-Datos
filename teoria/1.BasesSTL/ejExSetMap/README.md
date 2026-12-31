@@ -1,11 +1,10 @@
 # Ejercicios prácticos de sets y maps
 
 Los 10 ejercicios distintos de las páginas físicas 1–36 de
-[6.2-ej-set&map.pdf](../6.2-ej-set&map.pdf), con el enunciado y sus ejemplos
-en un comentario inicial. Cada archivo contiene únicamente los `#include`
-de los tipos del enunciado, `using namespace std;` y un `main` vacío.
-Las funciones solicitadas aparecen dentro del comentario para que puedas
-escribirlas desde cero.
+[ej-set&map.pdf](./ej-set&map.pdf), con el enunciado y sus ejemplos
+en un comentario inicial. Cada archivo tiene la firma de la función y un
+`main` que compara los resultados con los esperados. Puedes implementar las
+funciones pendientes conservando sus firmas.
 
 | Ejercicio | Archivo | Enunciado | Desarrollo en el PDF |
 |---|---|---:|---:|
@@ -48,5 +47,5 @@ algorítmicas, incluida la sección «Una idea» del ejercicio 10.
   los ejercicios 1, 5 y 8 ya contienen datos. Esos contratos quedan a tu
   elección al practicar; no se han añadido restricciones al original.
 
-Cada archivo es un programa independiente. Añade las cabeceras que necesite
-tu implementación y trabaja con uno cada vez.
+Cada archivo es un programa independiente. `make N` compila el ejercicio `N`
+y `make run-N` ejecuta sus pruebas cuando la función está implementada.

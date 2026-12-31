@@ -10,7 +10,9 @@ de cada nodo interior ha de ser la suma de las etiquetas de sus hijos.
 #include <iostream>
 #include "fic-bintree/bintree.h"
 
-bool is_recurrent_tree(bintree<int>& T);
+bool is_recurrent_tree(bintree<int>& T){
+    
+};
 
 int main() {
     bintree<int> t1(12);

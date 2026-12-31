@@ -15,9 +15,41 @@ En el ejemplo del PDF el recorrido es 21, 5, 4, 2, 8, 7, 9, 10.
 #include <sstream>
 #include <string>
 #include <vector>
+#include <queue>
 #include "fic-bintree/bintree.h"
 
-void recorrido_guiado(bintree<int>& a);
+using namespace std;
+using node = bintree<int>::node;
+
+void recorrido_guiado(bintree<int>& a){
+
+    struct NodoMayor{
+        bool operator()(const node& ant, const node& sig) const {
+                return *ant > *sig;
+        }
+    };
+    priority_queue<node , vector<node> ,NodoMayor> disponibles;
+
+    node mi_nodo = a.root();
+    disponibles.push(mi_nodo);
+    cout << *mi_nodo;
+
+    while( !disponibles.empty()){
+
+        if(!mi_nodo.right().null()){
+            disponibles.push(mi_nodo.right());
+        }
+
+        if(!mi_nodo.left().null()){
+            disponibles.push(mi_nodo.left());
+        }
+
+        mi_nodo = disponibles.top();
+        cout << ' ' << *mi_nodo;
+        disponibles.pop();
+    }
+    cout << '\n';
+};
 
 int main() {
     bintree<int> arbol(21);

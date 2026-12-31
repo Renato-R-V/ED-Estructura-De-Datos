@@ -7,10 +7,42 @@ intercambios de los subárboles izquierdo y derecho de sus nodos.
 */
 
 #include <iostream>
+#include <vector>
+#include <algorithm>
 #include "fic-bintree/bintree.h"
 
-bool btisomorph(bintree<int>& B1, bintree<int>& B2);
+using namespace std;
+using node = bintree<int>::node;
 
+bool btisomorph(bintree<int>& B1, bintree<int>& B2){
+    node n_actual1 = B1.root();
+    node n_actual2 = B2.root();
+
+    while(!n_actual1.left().null() || !n_actual1.right().null()){
+        if(!n_actual1.right().null()) {
+            if(n_actual2.left().null()){
+                return false;
+            }else{
+                if(*n_actual1.right()!=*n_actual2.left()) return false;
+            }
+            bintree<int> aux1, aux2;
+            aux1.assign_subtree(B1, n_actual1.right());
+            aux2.assign_subtree(B1, n_actual2.left());
+            if(btisomorph(aux1, aux2) == false) return false;
+        }
+        if(!n_actual1.left().null()){
+            if(n_actual2.right().null()){
+                return false;
+            }else{
+                if(*n_actual1.left()!=*n_actual2.right()) return false;
+            }
+
+            n_actual1=n_actual1.left();
+        }else{
+            return true;
+        }
+    }
+}
 int main() {
     bintree<int> b1(1);
     b1.insert_right(b1.root(), 2);
@@ -39,3 +71,27 @@ int main() {
 
     return isomorfos12 && !isomorfos13 ? 0 : 1;
 }
+
+// NO ES VALIDO LO SIGUIENTE:
+
+// using inorder_iterator = bintree<int>::inorder_iterator;
+// bool btisomorph(bintree<int>& B1, bintree<int>& B2){
+//     vector<int> result1, result2;
+//     for(inorder_iterator it= B1.begin_inorder(); it != B1.end_inorder(); ++it ){
+//         result1.push_back(*it);
+//     }
+//     for(inorder_iterator it= B2.begin_inorder(); it != B2.end_inorder(); ++it ){
+//         result2.push_back(*it);
+//     }
+//     reverse(result2.begin(), result2.end());
+//     return result1 == result2;
+// };
+
+
+// Árbol A:        Árbol B:
+
+//     2              1
+//    / \             /
+//   1   3           2
+//                  /
+//                 3

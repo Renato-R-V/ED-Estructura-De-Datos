@@ -10,9 +10,40 @@ La raíz está en el nivel 0.
 #include <algorithm>
 #include <iostream>
 #include <vector>
+#include <queue>
 #include "fic-bintree/bintree.h"
 
-std::vector<int> labelinterlevel(bintree<int>& A, int n1, int n2);
+using node = bintree<int>::node;
+std::vector<int> labelinterlevel(bintree<int>& A, int n1, int n2){
+    if (A.empty()) return {};
+    std::queue<node> pila_actual,pila_hijos, result;
+
+    int i=0;
+    pila_actual.push(A.root());
+
+    while(!pila_actual.empty()){
+        node entrada = pila_actual.front();
+        pila_actual.pop();
+        if( !entrada.left().null()) pila_hijos.push(entrada.left());
+        if( !entrada.right().null()) pila_hijos.push(entrada.right());
+
+        if(i>=n1 && i<=n2){
+            result.push(entrada);
+        }
+        if(pila_actual.empty()){
+            pila_actual.swap(pila_hijos);
+            ++i;
+        }
+    }
+    std::vector<int> resultado;
+    
+    while (!result.empty()) {
+        resultado.push_back(*result.front());
+        result.pop();
+    }
+
+    return resultado;
+};
 
 int main() {
     bintree<int> arbol(10);

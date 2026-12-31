@@ -11,7 +11,33 @@ un nodo con la etiqueta 10.
 #include <list>
 #include "fic-bintree/bintree.h"
 
-std::list<int> d10s(bintree<int>& T);
+using node = bintree<int>::node;
+
+std::list<int> d10s(bintree<int>& T){
+    node actual = T.root();
+    std::list<int> result;
+    bintree<int> aux1, aux2;
+
+    aux1.assign_subtree(T, T.root().right());
+    aux2.assign_subtree(T, T.root().left());
+    
+    if(!T.root().right().null()) {
+        auto subcamino = d10s(aux1);
+        result.splice(result.end(), subcamino);
+    }
+    if(!T.root().left().null()) {
+        auto subcamino = d10s(aux2);
+        result.splice(result.end(), subcamino);
+    }
+
+    if(result.back()==10){
+        result.push_front(*T.root());
+    }
+    if(*T.root()==10){
+        result.push_front(*T.root());
+    }
+    return result;
+};
 
 int main() {
     bintree<int> arbol(3);

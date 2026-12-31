@@ -17,11 +17,36 @@ La salida del PDF omite un 1, aunque aparece cuatro veces en la entrada.
 */
 
 #include <iostream>
+#include <algorithm>
 #include <list>
 
 using namespace std;
 
-list<list<int>> agrupariguales(const list<int>& L);
+int min_element(const list<int>& L){
+    int min = L.front();
+    for (int x : L){
+        if(min > x) min = x;
+    }
+    return min;
+}
+list<list<int>> agrupariguales(const list<int>& L){
+    if(L.empty()) return {};
+    
+    list<list<int>> sol;
+
+    list<int> aux(L);
+
+    while( !aux.empty()){
+
+        int val = min_element(aux);
+        int c = aux.remove(val);
+
+        list<int> aux2(c, val);
+
+        sol.push_back(aux2);
+    }
+    return sol;
+};
 
 int main() {
     const list<int> L{1, 3, 4, 5, 6, 3, 2, 1, 4, 5, 5, 1, 1};

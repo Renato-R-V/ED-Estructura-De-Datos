@@ -17,10 +17,39 @@ Si L1 = {1,2,3} y L2 = {1,2,2,3}, devuelve 0.
 
 #include <iostream>
 #include <list>
+#include <algorithm>
 
 using namespace std;
 
-bool secuencia(list<int>& L1, list<int>& L2);
+bool secuencia(const list<int>& LA, const list<int>& LB){
+    if(LA.empty() || LB.empty()) return false;
+
+    
+    auto it1 = LB.begin();
+    auto it2 = find( it1, LB.end(), LA.front());
+
+    while(it2 != LB.end()){
+
+        it1 = it2;
+        bool coinciden = true;
+        for( int x : LA ){
+            
+            if(it2 == LB.end()) return false;
+
+            if( *it2 == x && coinciden ){
+                coinciden = true;
+            }else{
+                coinciden = false;
+            }
+            it2++;
+        }
+        if(coinciden == true) return true;
+
+        it2 = find( ++it1, LB.end(), LA.front() );
+    }
+    return false;
+};
+
 
 int main() {
     list<int> patron1{1, 2, 3};

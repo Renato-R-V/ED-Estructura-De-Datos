@@ -13,23 +13,47 @@ sea mínima. Incluir la raíz y la hoja en la lista. No usar iteradores.
 #include <limits>
 #include "fic-bintree/bintree.h"
 
-pair<int, list<int>> caminomen_nodo(bintree<int>::node n){
-    if( n.null() ){
-        return pair<int, list<int>>(
-            numeric_limits<int>::max(),
-            list<int>()
-        );
-    } else if ( n.left().null() && n.right().null()){
-        return pair<int, list<int>>(
-            *n,
-            list<int>(1, *n)
-        ); 
-    }
-}
+using namespace std;
 
-std::list<int> caminodemenores(const bintree<int>& A){
+pair<int, list<int>> caminodemenores(bintree<int>::node n){
+
+    list<pair<int, list<int>>> subcaminos;
+    pair<int, list<int>> mi_camino_izq;
+    mi_camino_izq.first += *n;
+    mi_camino_izq.second.push_front(*n);
     
-};
+    //para la recursividad - recoger val anterior
+    bintree<int>::node aux(n);
+    while(!aux.parent().null()){
+        aux = aux.parent();
+        mi_camino_izq.first += *aux;
+        mi_camino_izq.second.push_front(*aux);
+    }
+
+
+    while( !n.left().null() || !n.right().null() ){
+
+        if(!n.right().null()){
+            pair<int, list<int>> mi_camino_drc = caminodemenores(n.right());
+            subcaminos.push_back(mi_camino_drc);
+        }
+
+        if(!n.left().null()){
+            n = n.left();
+            mi_camino_izq.first += *n;
+            mi_camino_izq.second.push_back(*n);
+        }else{
+            break;
+        }
+    }
+
+    // encontrar el mayor camino
+    pair<int, list<int>> menor = mi_camino_izq;
+    for(const pair<int, list<int>> &x : subcaminos){
+        if(menor.first > x.first) menor = x;
+    }
+    return menor;
+}
 
 int main() {
     bintree<int> arbol(1);
@@ -42,12 +66,19 @@ int main() {
     arbol.insert_left(raiz.left().right(), 3);
     arbol.insert_right(raiz.left().right(), 8);
 
-    // Salida esperada al ejecutar: Camino: 1 14 6 3
-    const std::list<int> camino = caminodemenores(arbol);
-    std::cout << "Camino:";
-    for (int etiqueta : camino) {
+    const pair<int, list<int>> resultado = caminodemenores(raiz);
+    const pair<int, list<int>> esperado{24, {1, 14, 6, 3}};
+
+    std::cout << "Suma: " << resultado.first << "\nCamino:";
+    for (int etiqueta : resultado.second) {
         std::cout << ' ' << etiqueta;
     }
     std::cout << '\n';
-    return camino == std::list<int>{1, 14, 6, 3} ? 0 : 1;
+    if (resultado != esperado) {
+        std::cerr << "Prueba fallida: se esperaba suma 24 y camino 1 14 6 3.\n";
+        return 1;
+    }
+
+    std::cout << "Prueba superada.\n";
+    return 0;
 }

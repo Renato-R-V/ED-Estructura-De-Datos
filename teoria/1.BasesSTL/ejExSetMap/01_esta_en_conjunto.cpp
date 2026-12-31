@@ -33,22 +33,56 @@
 #include <map>
 #include <set>
 #include <vector>
+#include <iostream>
 
 using namespace std;
 
 void esta_en_conjunto(vector<set<int>>& v, map< int, list<int >>& recuento){
-    recuento.clear();
-    for ( size_t i=0; i < v.size() ; ++i){
-        // v[i] es un set 
-            // -> i indica la posicion en el vector
-            // -> i NO indica el valor de una llave
-        recuento[i] = 
+
+    int i = 0;
+    for(const auto& xset : v){
+        for( const int x : xset){
+            recuento[x].push_back(i);
+        }
+        i++;
     }
 }
 
 int main() {
 
     vector<set<int>> v = {{1,20,3}, {20,3,45}, {3,45,5,93}, {20,45,6,8}, {93}, {1,3,5}};
+    map<int, list<int>> recuento;
+    const map<int, list<int>> esperado = {
+        {1,  {0, 5}},
+        {3,  {0, 1, 2, 5}},
+        {5,  {2, 5}},
+        {6,  {3}},
+        {8,  {3}},
+        {20, {0, 1, 3}},
+        {45, {1, 2, 3}},
+        {93, {2, 4}}
+    };
 
-    esta_en_conjunto( v, mi_map);
+    esta_en_conjunto(v, recuento);
+
+    // Los conjuntos vacíos cuentan para el índice aunque no aporten claves.
+    vector<set<int>> con_huecos{{}, {-2}, {}, {-2, 0}};
+    map<int, list<int>> recuento_con_huecos;
+    const map<int, list<int>> esperado_con_huecos{{-2, {1, 3}}, {0, {3}}};
+    esta_en_conjunto(con_huecos, recuento_con_huecos);
+
+    const bool ejemplo_correcto = recuento == esperado;
+    const bool huecos_correctos = recuento_con_huecos == esperado_con_huecos;
+    if (!ejemplo_correcto) {
+        cerr << "El recuento del ejemplo difiere del mapa esperado.\n";
+    }
+    if (!huecos_correctos) {
+        cerr << "Con conjuntos vacíos, se esperaba -2 en {1, 3} y 0 en {3}.\n";
+    }
+
+    if (ejemplo_correcto && huecos_correctos) {
+        cout << "Pruebas superadas.\n";
+        return 0;
+    }
+    return 1;
 }

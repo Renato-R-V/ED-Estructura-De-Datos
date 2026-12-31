@@ -12,8 +12,21 @@ La solución de la diapositiva exige terminar en una hoja.
 #include <list>
 #include "fic-bintree/bintree.h"
 
-bool es_camino(bintree<int>& T, bintree<int>::node n,
-               std::list<int>& L, std::list<int>::iterator q);
+bool es_camino(bintree<int>& T, bintree<int>::node n, std::list<int>& L, std::list<int>::iterator q){
+    
+    std::list<int> aux(L);
+    if( *n == aux.front()) {
+        aux.pop_front();
+        if(aux.empty()) return true;
+    };
+    if(!n.right().null()) {
+        if(es_camino(T, n.right(), aux, q)) return true;
+    }
+    if(!n.left().null()){
+        if(es_camino(T, n.left(), aux, q)) return true;
+    }
+    return false;
+};
 
 int main() {
     bintree<int> arbol(10);

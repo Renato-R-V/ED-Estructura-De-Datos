@@ -17,10 +17,25 @@ La salida del PDF omite un 5, aunque aparece cuatro veces en la entrada.
 
 #include <iostream>
 #include <list>
+#include <algorithm>
 
 using namespace std;
 
-list<list<int>> construye_lista(list<int>& L);
+list<list<int>> construye_lista(list<int>& L){
+    L.sort();
+    list<list<int>> lDl;
+    while(!L.empty()){
+
+        auto lb = L.begin();
+        auto ub = std::upper_bound(L.begin(), L.end(), *lb ); // O(n²)
+        
+        list<int> aux;
+
+        aux.splice(aux.end(), aux, lb, ub);
+        lDl.push_back(aux);
+    }
+    return lDl;
+};
 
 int main() {
     list<int> L{1, 3, 4, 5, 6, 3, 2, 1, 4, 5, 5, 5, 1, 1, 7};

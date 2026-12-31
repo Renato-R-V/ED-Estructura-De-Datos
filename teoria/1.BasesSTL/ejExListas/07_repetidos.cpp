@@ -17,7 +17,17 @@ Ejemplo: Si L = {5,2,7,2,5,5,1}, quedaría R = {2,5}.
 
 using namespace std;
 
-list<int> repetidos(list<int>& L);
+list<int> repetidos(list<int>& L){
+    list<int> Laux(L), Lsol;
+    if( !Laux.empty()) {
+        while(!Laux.empty()){
+            int val = Laux.front();
+            if( (Laux.remove(val)) > 1 )
+            Lsol.push_back(val);
+        }
+    }
+    return Lsol;
+};
 
 int main() {
     list<int> L{5, 2, 7, 2, 5, 5, 1};

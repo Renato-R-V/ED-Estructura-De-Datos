@@ -12,7 +12,29 @@ las etiquetas que cumplen son 10 y 15.
 #include <list>
 #include "fic-bintree/bintree.h"
 
-std::list<int> knodos(bintree<int>& A, int k);
+using Nodo = bintree<int>::node;
+using preorden_iterator = bintree<int>::preorder_iterator;
+
+int contar_nodos(Nodo n) {
+    if (n.null())
+        return 0;
+
+    return 1 + contar_nodos(n.left()) + contar_nodos(n.right());
+}
+
+void buscar_knodos(Nodo n, int k, std::list<int>& sol) {
+    if (n.null()) return;
+
+    int izquierda = contar_nodos(n.left());
+    int derecha = contar_nodos(n.right());
+
+    if (std::abs(izquierda - derecha) >= k)
+        sol.push_back(*n); // Aquí *n sí es la etiqueta del nodo
+
+    buscar_knodos(n.left(), k, sol);
+    buscar_knodos(n.right(), k, sol);
+}
+
 
 int main() {
     bintree<int> arbol(10);

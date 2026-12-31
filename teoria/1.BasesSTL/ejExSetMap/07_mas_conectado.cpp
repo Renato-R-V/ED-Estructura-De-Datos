@@ -20,10 +20,62 @@
  * devuelve 1.
  */
 
+#include <iostream>
+#include <algorithm>
+#include <iterator>
 #include <set>
 #include <vector>
 
 using namespace std;
 
+int mas_conectado(vector<set<int>>& VS){
+    if( VS.empty()) return -1;
+
+    int n_coinc_max = 0;
+    int index_max = 0;
+
+    for( int i = 0; i < VS.size(); i++){
+
+        set<int> s1 = VS[i];
+        int coincidencias = -1; // se va a contar a si misma
+        
+        for( const set<int>& s2 : VS){
+            set<int> aux;
+            set_intersection(s1.begin(), s1.end(), s2.begin(), s2.end(), inserter(aux, aux.begin()));
+            if(!aux.empty()){
+                coincidencias++;
+            }
+        }
+
+
+        if(n_coinc_max < coincidencias){
+            n_coinc_max = coincidencias;
+            index_max = i;
+        }
+    }
+    return index_max;
+};
+
 int main() {
+    struct Caso {
+        vector<set<int>> conjuntos;
+        int esperado;
+    };
+
+    vector<Caso> casos{
+        {{{0}, {1}, {2}, {0, 1, 2}}, 3},
+        {{{0, 1, 2}, {0}, {1}, {2}}, 0},
+        {{{0, 6, 9}, {5, 6, 9}, {5}, {1}, {5, 9}, {5}, {1, 5, 7}}, 1},
+        {{{0}, {1}, {2}}, 0}  // Todos empatan con cero conexiones.
+    };
+
+    bool correcto = true;
+    int numero = 1;
+    for (auto& caso : casos) {
+        const int resultado = mas_conectado(caso.conjuntos);
+        cout << "Caso " << numero++ << ": " << resultado
+             << " (esperado " << caso.esperado << ")\n";
+        correcto = correcto && resultado == caso.esperado;
+    }
+    return correcto ? 0 : 1;
 }

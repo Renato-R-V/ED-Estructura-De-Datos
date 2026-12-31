@@ -21,7 +21,30 @@ Si L = {6,5,9,8,3}, devuelve 0.
 
 using namespace std;
 
-int orden(list<int> L);
+int orden(list<int> L){
+
+    if(L.empty()) return 0;
+
+    bool ascendente = true;
+    bool descendiente = true;
+
+
+    auto it1 = L.begin();
+    auto it2 = next(it1);
+    while( it2 != L.end() ){
+
+        if(*it1 < *it2) ascendente = false;
+        if(*it1 > *it2) descendiente = false;
+        //----
+        it1=it2;
+        it2++;
+    }
+    bool res;
+
+    if(descendiente) return 1;
+    else if(ascendente) return 2;
+    else return 0;
+};
 
 int main() {
     const int ascendente = orden({1, 3, 6, 7, 9});
